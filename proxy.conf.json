@@ -1,0 +1,26 @@
+{
+  "/productos": {
+    "target": "http://localhost:8081",
+    "secure": false
+  },
+  "/pedidos": {
+    "target": "http://localhost:8081",
+    "secure": false
+  },
+  "/cupones": {
+    "target": "http://localhost:8081",
+    "secure": false
+  },
+  "/categorias": {
+    "target": "http://localhost:8081",
+    "secure": false
+  },
+  "/api/v1/categorias": {
+    "target": "http://localhost:8081",
+    "secure": false
+  },
+  "/informes": {
+    "target": "http://localhost:8081",
+    "secure": false
+  }
+}

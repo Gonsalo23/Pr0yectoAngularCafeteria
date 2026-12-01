@@ -1,1 +1,66 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --mat-sys-primary: #29463f;
+  --mat-sys-primary-container: #dce8df;
+  --mat-sys-primary-fixed: #dce8df;
+  --mat-sys-primary-fixed-dim: #bfd2c4;
+  --mat-sys-on-primary: #fffdf8;
+  --mat-sys-on-primary-container: #203b34;
+  --mat-sys-on-primary-fixed: #142f28;
+  --mat-sys-on-primary-fixed-variant: #3c5a4f;
+  --mat-sys-secondary: #e8dfcb;
+  --mat-sys-secondary-container: #f2ecdf;
+  --mat-sys-secondary-fixed: #f2ecdf;
+  --mat-sys-secondary-fixed-dim: #dfd3bb;
+  --mat-sys-on-secondary: #29463f;
+  --mat-sys-on-secondary-container: #41584d;
+  --mat-sys-on-secondary-fixed: #263d34;
+  --mat-sys-on-secondary-fixed-variant: #52685b;
+  --mat-sys-tertiary: #69816c;
+  --mat-sys-tertiary-container: #e1eadc;
+  --mat-sys-on-tertiary: #fffdf8;
+  --mat-sys-on-tertiary-container: #344b38;
+  --mat-sys-background: #f5f2e9;
+  --mat-sys-on-background: #2e3934;
+  --mat-sys-surface: #fffdf8;
+  --mat-sys-surface-bright: #fffdf8;
+  --mat-sys-surface-container: #f3efe5;
+  --mat-sys-surface-container-high: #eee9dd;
+  --mat-sys-surface-container-highest: #e8e3d8;
+  --mat-sys-surface-container-low: #faf7ef;
+  --mat-sys-surface-container-lowest: #ffffff;
+  --mat-sys-surface-dim: #e4e0d6;
+  --mat-sys-on-surface: #2e3934;
+  --mat-sys-on-surface-variant: #536159;
+  --mat-sys-outline: #7d8c80;
+  --mat-sys-outline-variant: #d8ded5;
+  --mat-sys-body-large-font: "Inter";
+  --mat-sys-body-medium-font: "Inter";
+  --mat-sys-body-small-font: "Inter";
+  --mat-sys-label-large-font: "Inter";
+  --mat-sys-label-medium-font: "Inter";
+  --mat-sys-label-small-font: "Inter";
+  --mat-sys-title-large-font: "DM Serif Display";
+  --mat-sys-title-medium-font: "DM Serif Display";
+  --mat-sys-title-small-font: "DM Serif Display";
+  color-scheme: light;
+}
+
+html, body { margin: 0; min-height: 100%; background: #f5f2e9; }
+body { font-family: "Inter", "Helvetica Neue", Arial, sans-serif; }
+
+@media (max-width: 900px) {
+  app-root .auth-page { padding: 12px; }app-root .auth-card { width: 100%; max-width: 470px; }
+  app-root .app-shell { grid-template-columns: minmax(0, 1fr); padding: 0; }app-root .sidebar { width: 100%; height: auto; min-height: 76px; border-radius: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px 18px; }app-root .sidebar-brand small { display: none; }app-root .sidebar nav { min-width: 0; margin: 0; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; }app-root .sidebar nav button { width: auto; min-height: 40px; }app-root .profile { display: none; }app-root .workspace { border: 1px solid var(--line); border-radius: 0; min-height: calc(100vh - 76px); }
+  app-root .pos-workspace { grid-template-columns: minmax(0, 1fr); }app-root .pos-main { width: 100%; }app-root .cart-panel { min-height: 300px; }app-root .workspace-header { flex-wrap: wrap; }app-root .workspace-header div:first-child { width: 100%; }app-root .order-column { min-height: auto; }app-root .client-app { display: flex; }app-root .client-history { overflow-x: auto; }
+}
+
+@media (max-width: 600px) {
+  app-root .auth-page { padding: 16px; }app-root .auth-card { height: auto; min-height: 0; }app-root .auth-header { min-height: 100px; height: auto; gap: 12px; padding: 18px; }app-root .auth-header p { max-width: 190px; }app-root .auth-content { padding: 12px 18px 22px; }app-root .register-content { padding-top: 12px; }
+  app-root .app-shell { padding: 0; }app-root .sidebar { grid-template-columns: 1fr; gap: 8px; padding: 12px; }app-root .sidebar-brand { display: flex; align-items: center; }app-root .sidebar-brand .brand { font-size: 21px; }app-root .sidebar-brand .brand strong { font-size: 24px; }app-root .sidebar nav { justify-content: stretch; gap: 4px; }app-root .sidebar nav button { flex: 1 1 calc(50% - 4px); padding: 0 8px; font-size: 12px; }app-root .workspace { padding: 14px 12px; min-height: calc(100vh - 120px); }app-root .pos-workspace { padding: 12px; gap: 12px; }app-root .workspace-header { gap: 8px; }app-root .workspace-header h1 { font-size: 29px; line-height: 1.1; }app-root .workspace-header p { font-size: 12px; }app-root .workspace-header button { flex: 1 1 auto; min-height: 40px; height: auto; white-space: normal; }app-root .workspace-header button.secondary { display: inline-flex; }app-root .category-tabs { overflow-x: auto; padding-bottom: 5px; }app-root .category-tabs button { flex: 0 0 auto; }app-root .search-row { flex-direction: column; gap: 0; }app-root .search-row mat-form-field { width: 100%; }app-root .product-grid { margin: 0; }app-root .product-card { min-height: 140px; }app-root .cart-panel { min-height: 0; padding: 14px; }app-root .coupon-line { grid-template-columns: minmax(0, 1fr) 56px; }app-root .coupon-line .primary { min-height: 56px; }app-root .cart-totals { margin-top: 18px; }app-root .cart-totals div { min-height: 24px; height: auto; }app-root .cart-totals .grand-total { min-height: 38px; }
+  app-root .orders-header { align-items: flex-start; }app-root .segmented { width: 100%; max-width: 100%; overflow-x: auto; }app-root .segmented button { flex: 0 0 auto; min-height: 40px; }app-root .orders-board { margin: 0; }app-root .order-column { padding-left: 0; padding-right: 0; }app-root .order-card header { flex-wrap: wrap; gap: 4px 10px; }app-root .order-actions button { min-height: 42px; }app-root .kpi-grid { margin: 0; }app-root .report-grid { margin: 10px 0 0; }app-root .report-grid mat-card { min-height: 0; padding: 14px; }app-root .ranking { overflow-x: auto; }app-root .ranking table { min-width: 480px; }app-root .client-app { display: flex; }app-root .client-sidebar { min-height: 0; padding: 14px; }app-root .client-sidebar > .primary { margin-top: 18px; min-height: 44px; }app-root .client-history { display: block; padding: 14px; overflow-x: auto; }app-root .client-history table { min-width: 650px; }app-root .modal-backdrop { padding: 10px; overflow-y: auto; }app-root .modal { width: 100%; max-width: 570px; min-height: 0; max-height: calc(100dvh - 20px); overflow-y: auto; }app-root .modal-body { padding: 14px; }app-root .modal footer { position: sticky; bottom: 0; height: auto; min-height: 62px; flex-wrap: wrap; background: #fffdf8; padding: 10px 14px; }app-root .coupon-preview { margin-top: 8px; }app-root .api-toast { top: 10px; right: 10px; left: 10px; max-width: none; }
+}
+
+@media (max-width: 380px) {
+  app-root .auth-header { align-items: flex-start; flex-direction: column; }app-root .auth-header p { text-align: left; }
+  app-root .workspace-header h1 { font-size: 26px; }app-root .segmented button { padding: 0 9px; font-size: 10px; }app-root .order-actions { grid-template-columns: 1fr; }app-root .mobile-brand { gap: 8px; }app-root .mobile-brand > span { text-align: right; }
+}
