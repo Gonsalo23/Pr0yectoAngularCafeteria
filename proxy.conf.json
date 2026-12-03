@@ -22,5 +22,13 @@
   "/informes": {
     "target": "http://localhost:8081",
     "secure": false
+  },
+  "/auth": {
+    "target": "http://localhost:8081",
+    "secure": false
+  },
+  "/api/v1/auth": {
+    "target": "http://localhost:8081",
+    "secure": false
   }
 }

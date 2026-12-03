@@ -1,123 +1,97 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { Observable, firstValueFrom } from 'rxjs';
+import {
+  ApiCategory,
+  ApiCoupon,
+  ApiCouponValidation,
+  ApiDailySales,
+  ApiOrder,
+  ApiPage,
+  ApiProduct,
+  ApiProductRanking,
+  ApiTokenResponse,
+  ApiUser,
+  CreateCoupon,
+  CreateProduct,
+  ProductSearch,
+  UpdateProduct,
+} from './models/coffeestation.models';
 
-export interface ApiPage<T> {
-  content: T[];
-  totalElements: number;
-}
-
-export interface ApiProduct {
-  id: number;
-  nombre: string;
-  descripcion: string | null;
-  precio: number;
-  disponible: boolean;
-  activo: boolean;
-  categoriaNombre: string;
-  alergenos: string[];
-}
-
-export interface ApiCategory {
-  id: number;
-  nombre: string;
-  disponibilidad: boolean;
-  productosActivos: number;
-}
-
-export interface ApiOrderLine {
-  productoId: number;
-  productoNombre: string;
-  cantidad: number;
-  precioUnitario: number;
-  subtotal: number;
-}
-
-export interface ApiOrder {
-  id: number;
-  numeroTurno: number;
-  fecha: string;
-  estado: string;
-  clienteId: number | null;
-  lineas: ApiOrderLine[];
-}
-
-export interface ApiCouponValidation {
-  codigo: string;
-  valido: boolean;
-  descuentoAplicado: number;
-  totalConDescuento: number;
-  mensaje: string;
-}
-
-export interface ApiDailySales {
-  numPedidos: number;
-  total: number;
-  base: number;
-  iva: number;
-}
-
-export interface ApiProductRanking {
-  nombre: string;
-  totalVendido: number;
-}
-
-export interface CreateCoupon {
-  codigo: string;
-  tipo: 'porcentaje' | 'fijo';
-  valor: number;
-  fechaInicio: string;
-  fechaFin: string;
-  maxUsos: number;
-  importeMinimo: number;
-  emailCliente?: string;
-}
-
-export interface CreateProduct {
-  nombre: string;
-  descripcion: string;
-  precio: number;
-  idCategoria: number;
-  idAlergenos: number[];
-}
-
-export interface ApiCoupon {
-  id: number;
-  codigo: string;
-  tipo: string;
-  valor: number;
-  activo: boolean;
-}
+export type {
+  ApiCategory,
+  ApiCoupon,
+  ApiCouponValidation,
+  ApiDailySales,
+  ApiOrder,
+  ApiOrderLine,
+  ApiPage,
+  ApiProduct,
+  ApiProductRanking,
+  ApiTokenResponse,
+  ApiUser,
+  CreateCoupon,
+  CreateProduct,
+} from './models/coffeestation.models';
 
 @Injectable({ providedIn: 'root' })
 export class CafeteriaApiService {
   private readonly http = inject(HttpClient);
 
-  async listProducts(): Promise<ApiProduct[]> {
-    const params = new HttpParams()
-      .set('page', 0)
-      .set('size', 100)
-      .set('sort', 'nombre,asc');
-    const page = await firstValueFrom(
-      this.http.get<ApiPage<ApiProduct>>('/productos', { params }),
+  login(email: string, password: string): Promise<ApiTokenResponse> {
+    return firstValueFrom(
+      this.http.post<ApiTokenResponse>('/auth/login', { email, password }),
     );
+  }
+
+  register(name: string, email: string, password: string): Promise<ApiUser> {
+    return firstValueFrom(
+      this.http.post<ApiUser>('/auth/registro', {
+        nombre: name,
+        email,
+        password,
+      }),
+    );
+  }
+
+  searchProducts(filters: ProductSearch = {}): Observable<ApiPage<ApiProduct>> {
+    let params = new HttpParams()
+      .set('page', filters.page ?? 0)
+      .set('size', filters.size ?? 100)
+      .set('sort', filters.sort ?? 'nombre,asc');
+    if (filters.categoriaId !== undefined) params = params.set('categoriaId', filters.categoriaId);
+    if (filters.nombre?.trim()) params = params.set('nombre', filters.nombre.trim());
+    if (filters.precioMaximo !== undefined) params = params.set('precioMaximo', filters.precioMaximo);
+    if (filters.disponible !== undefined) params = params.set('disponible', filters.disponible);
+    if (filters.excluirAlergenoId !== undefined) {
+      params = params.set('excluirAlergenoId', filters.excluirAlergenoId);
+    }
+    return this.http.get<ApiPage<ApiProduct>>('/productos', { params });
+  }
+
+  async listProducts(filters: ProductSearch = {}): Promise<ApiProduct[]> {
+    const page = await firstValueFrom(this.searchProducts(filters));
     return page.content;
   }
 
-  listCategories(): Promise<ApiCategory[]> {
-    return firstValueFrom(
-      this.http.get<ApiCategory[]>('/api/v1/categorias'),
-    );
+  getProduct(id: number): Promise<ApiProduct> {
+    return firstValueFrom(this.http.get<ApiProduct>(`/productos/${id}`));
   }
 
-  async listOrders(): Promise<ApiOrder[]> {
+  listCategories(): Promise<ApiCategory[]> {
+    return firstValueFrom(this.http.get<ApiCategory[]>('/categorias'));
+  }
+
+  listOrders$(): Observable<ApiPage<ApiOrder>> {
     const params = new HttpParams()
       .set('page', 0)
       .set('size', 100)
       .set('sort', 'fecha,desc');
-    const page = await firstValueFrom(
-      this.http.get<ApiPage<ApiOrder>>('/pedidos', { params }),
-    );
+    return this.http.get<ApiPage<ApiOrder>>('/pedidos', { params });
+  }
+
+  async listOrders(): Promise<ApiOrder[]> {
+    const page = await firstValueFrom(this.listOrders$());
     return page.content;
   }
 
@@ -139,9 +113,13 @@ export class CafeteriaApiService {
     );
   }
 
+  getOrder(id: number): Promise<ApiOrder> {
+    return firstValueFrom(this.http.get<ApiOrder>(`/pedidos/${id}`));
+  }
+
   changeCategoryAvailability(id: number, disponibilidad: boolean): Promise<void> {
     return firstValueFrom(
-      this.http.patch<void>(`/api/v1/categorias/${id}/disponibilidad`, {
+      this.http.patch<void>(`/categorias/${id}/disponibilidad`, {
         disponibilidad,
       }),
     );
@@ -149,6 +127,25 @@ export class CafeteriaApiService {
 
   createProduct(product: CreateProduct): Promise<ApiProduct> {
     return firstValueFrom(this.http.post<ApiProduct>('/productos', product));
+  }
+
+  updateProduct(id: number, product: CreateProduct): Promise<ApiProduct> {
+    const { idAlergenos, ...fields } = product;
+    const update: UpdateProduct = {
+      ...fields,
+      idsAlergenos: idAlergenos,
+    };
+    return firstValueFrom(this.http.put<ApiProduct>(`/productos/${id}`, update));
+  }
+
+  changeProductAvailability(id: number, disponible: boolean): Promise<void> {
+    return firstValueFrom(
+      this.http.patch<void>(`/productos/${id}/disponibilidad`, { disponible }),
+    );
+  }
+
+  deactivateProduct(id: number): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`/productos/${id}`));
   }
 
   validateCoupon(

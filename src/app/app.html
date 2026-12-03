@@ -1,4 +1,65 @@
-@if (screen() === 'auth') {
+@if (screen() === 'public') {
+  <main class="public-home">
+    <header class="public-topbar">
+      <a class="brand dark-brand" href="#" aria-label="Coffee Station inicio"><span>coffee</span><strong>station.</strong></a>
+      <nav aria-label="Navegación principal">
+        <a href="#public-favorites">Nuestra carta</a>
+        <a href="#public-about">Nuestra esencia</a>
+      </nav>
+      <div class="public-account">
+        <button mat-button (click)="openSignIn()">Iniciar sesión</button>
+        <button mat-flat-button class="primary" (click)="openRegistration()">Crear cuenta</button>
+      </div>
+    </header>
+
+    <section class="public-hero">
+      <div class="public-hero-copy">
+        <span class="client-eyebrow">COFFEE STATION · CAFÉ DE ESPECIALIDAD</span>
+        <h1>Cada mañana,<br><em>un buen comienzo.</em></h1>
+        <p>Café preparado con cariño, ingredientes escogidos y pequeños momentos que hacen grande el día.</p>
+        <div class="public-hero-actions">
+          <button mat-flat-button class="primary" (click)="openSignIn()">Descubrir la carta <span aria-hidden="true">→</span></button>
+          <button mat-button (click)="openSignIn()">Ya tengo cuenta</button>
+        </div>
+      </div>
+      <div class="public-hero-art" aria-label="Una taza de café recién preparado">
+        <div class="public-cup-scene"><span>☕</span></div>
+        <span class="public-art-tag">RECIÉN PREPARADO · CON CALMA</span>
+      </div>
+    </section>
+
+    <section class="public-favorites" id="public-favorites">
+      <header class="public-section-heading">
+        <div><span class="client-eyebrow">UN BUEN MOMENTO EMPIEZA AQUÍ</span><h2>Pequeños favoritos.<br>Grandes momentos.</h2></div>
+        <button mat-button class="client-see-menu" (click)="openSignIn()">Ver toda la carta <span aria-hidden="true">→</span></button>
+      </header>
+      @if (apiLoading() && !products().length) {
+        <div class="loading-state"><mat-spinner diameter="28" aria-label="Cargando carta"></mat-spinner><span>Preparando nuestra carta…</span></div>
+      } @else if (products().length) {
+        <div class="public-favorite-grid">
+          @for (product of products().slice(0, 3); track product.id) {
+            <article class="public-favorite-card">
+              <div class="public-favorite-art" aria-hidden="true"><span>☕</span></div>
+              <span>{{ product.category }}</span>
+              <h3>{{ product.name }}</h3>
+              <p>{{ product.description }}</p>
+              <footer><strong>{{ product.price.toFixed(2).replace('.', ',') }} €</strong><button mat-button (click)="openSignIn()">Descubrir <span aria-hidden="true">→</span></button></footer>
+            </article>
+          }
+        </div>
+      } @else {
+        <p class="client-empty-menu">Inicia sesión para consultar la carta y realizar pedidos.</p>
+      }
+    </section>
+
+    <section class="public-note" id="public-about">
+      <span class="public-note-mark" aria-hidden="true">✳</span>
+      <p>Hecho con calma. Servido con cariño.</p>
+      <span>Tu pausa favorita te espera.</span>
+    </section>
+    <footer class="public-footer"><span class="brand dark-brand"><span>coffee</span><strong>station.</strong></span><span>Un café, un momento, un buen comienzo.</span></footer>
+  </main>
+} @else if (screen() === 'auth') {
   <main class="auth-page">
     <mat-card appearance="outlined" class="auth-card">
       <header class="auth-header">
@@ -12,23 +73,18 @@
       @if (authMode() === 'login') {
         <div class="auth-content">
           <h1>Bienvenido de nuevo</h1>
-          <p class="muted">Accede con tu cuenta de cliente o personal de barra</p>
+          <p class="muted">Accede con la cuenta de Coffee Station</p>
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Correo electrónico</mat-label>
             <input matInput type="email" [ngModel]="clientEmail()" (ngModelChange)="clientEmail.set($event)" />
           </mat-form-field>
-          <div class="label-row"><label>Contraseña</label><button mat-button class="link-button">¿Olvidaste tu clave?</button></div>
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Contraseña</mat-label>
-            <input matInput type="password" autocomplete="current-password" />
+            <input matInput type="password" autocomplete="current-password" [ngModel]="authPassword()" (ngModelChange)="authPassword.set($event)" />
           </mat-form-field>
-          <button mat-flat-button class="primary auth-submit" (click)="enter()">Entrar a Coffee Station →</button>
-          <p class="api-note">Acceso de demostración por rol. El backend aún no tiene autenticación.</p>
-          <div class="role-row">
-            <button mat-stroked-button [class.selected]="role() === 'ADMIN'" (click)="setRole('ADMIN')">ADMIN</button>
-            <button mat-stroked-button [class.selected]="role() === 'BARISTA'" (click)="setRole('BARISTA')">BARISTA</button>
-            <button mat-stroked-button [class.selected]="role() === 'CLIENTE'" (click)="setRole('CLIENTE')">CLIENTE</button>
-          </div>
+          <button mat-flat-button class="primary auth-submit" [disabled]="authBusy()" (click)="enter()">{{ authBusy() ? 'Conectando…' : 'Entrar a Coffee Station →' }}</button>
+          <p class="api-note">Tu rol y tu espacio se asignan desde tu cuenta del backend.</p>
+          <button mat-button class="auth-return" (click)="logout()">← Volver a la página pública</button>
         </div>
       } @else {
         <div class="auth-content register-content">
@@ -44,23 +100,25 @@
           </mat-form-field>
           <mat-form-field appearance="outline" class="w-100">
             <mat-label>Contraseña (mín. 8 caracteres)</mat-label>
-            <input matInput type="password" autocomplete="new-password" />
+            <input matInput type="password" autocomplete="new-password" [ngModel]="authPassword()" (ngModelChange)="authPassword.set($event)" />
           </mat-form-field>
-          <button mat-flat-button class="primary auth-submit" (click)="register()">Crear cuenta de cliente</button>
-          <p class="api-note">El backend aún no tiene endpoints de registro ni autenticación.</p>
+          <button mat-flat-button class="primary auth-submit" [disabled]="authBusy()" (click)="register()">{{ authBusy() ? 'Creando cuenta…' : 'Crear cuenta de cliente' }}</button>
+          <p class="api-note">El registro crea una cuenta de cliente en Coffee Station.</p>
+          <button mat-button class="auth-return" (click)="logout()">← Volver a la página pública</button>
         </div>
       }
     </mat-card>
   </main>
 } @else {
-  <main class="app-shell container-fluid" [class.mobile-client]="screen() === 'client'">
-    @if (screen() !== 'client') {
+  <main class="app-shell container-fluid" [class.no-sidebar]="role() !== 'ADMIN' && role() !== 'BARISTA'" [class.mobile-client]="role() === 'CLIENTE'">
+    @if (role() === 'BARISTA' || role() === 'ADMIN') {
       <aside class="sidebar">
         <div class="sidebar-brand">
           <div class="brand dark-brand"><span>coffee</span><strong>station.</strong></div>
           <small>SAFAREYES · ESPACIO</small>
         </div>
         <nav>
+          <button mat-button [class.active]="screen() === 'barista-home' || screen() === 'admin-home'" (click)="navigate(role() === 'BARISTA' ? 'barista-home' : 'admin-home')">Inicio</button>
           <button mat-button [class.active]="screen() === 'pos'" (click)="navigate('pos')">Carta y TPV</button>
           <button mat-button [class.active]="screen() === 'orders'" (click)="navigate('orders')">Pedidos <b>{{ orders().length }}</b></button>
           @if (role() === 'ADMIN') {
@@ -69,33 +127,118 @@
           }
         </nav>
         <div class="profile">
-          <strong>{{ role() === 'BARISTA' ? 'Carlos Ruiz' : 'Laura Méndez' }}</strong>
-          <span>{{ role() === 'BARISTA' ? 'Personal de barra · BARISTA' : 'Administradora · ADMIN' }}</span>
+          <strong>{{ clientName() }}</strong>
+          <span>{{ role() === 'BARISTA' ? 'Personal de barra · BARISTA' : 'Administración · ADMIN' }}</span>
           <button mat-button class="link-button" (click)="logout()">Cerrar sesión</button>
         </div>
       </aside>
+    }
+
+    @if (screen() === 'admin-home') {
+      <section class="workspace role-home admin-home">
+        <header class="role-home-header">
+          <div><span class="client-eyebrow">RESUMEN DE HOY · COFFEE STATION</span><h1>Pequeños detalles,<br><em>grandes visitas.</em></h1><p>Buenos días, {{ clientName() }}. Así va tu cafetería hoy.</p></div>
+          <button mat-flat-button class="primary" (click)="navigate('reports')">Ver informes <span aria-hidden="true">→</span></button>
+        </header>
+        <div class="role-home-kpis">
+          <article><span>VENTAS DE HOY</span><strong class="elegant-number">{{ (dailySales()?.total ?? 0).toFixed(2).replace('.', ',') }} €</strong><small>Según pedidos entregados</small></article>
+          <article><span>PEDIDOS DE HOY</span><strong>{{ dailySales()?.orders ?? 0 }}</strong><small>Pedidos incluidos en el cierre</small></article>
+          <article><span>PRODUCTOS EN CARTA</span><strong>{{ products().length }}</strong><small>Productos cargados del catálogo</small></article>
+          <article><span>IVA DEL DÍA</span><strong class="elegant-number">{{ (dailySales()?.tax ?? 0).toFixed(2).replace('.', ',') }} €</strong><small>Desglose fiscal disponible</small></article>
+        </div>
+        <div class="admin-home-lower">
+          <article class="role-home-panel admin-ranking">
+            <header><div><span class="client-eyebrow">LO MÁS ELEGIDO</span><h2>Productos destacados</h2></div><button mat-button (click)="navigate('reports')">Ver ranking →</button></header>
+            @if (topProducts().length) {
+              @for (product of topProducts().slice(0, 5); track product.name; let index = $index) {
+                <div class="admin-ranking-row"><span>{{ index + 1 }}</span><strong>{{ product.name }}</strong><small>{{ product.sold }} vendidos</small></div>
+              }
+            } @else {
+              <p class="role-home-empty">El ranking aparecerá aquí cuando el backend devuelva ventas del periodo.</p>
+            }
+          </article>
+          <article class="role-home-panel admin-shortcuts">
+            <span class="client-eyebrow">ACCESOS RÁPIDOS</span><h2>Tu cafetería, al día.</h2>
+            <button mat-stroked-button class="secondary" (click)="navigate('orders')">Revisar pedidos <span>→</span></button>
+            <button mat-stroked-button class="secondary" (click)="navigate('pos')">Gestionar la carta <span>→</span></button>
+            <button mat-flat-button class="primary" (click)="showCouponModal.set(true)">Crear un cupón <span>→</span></button>
+          </article>
+        </div>
+      </section>
+    }
+
+    @if (screen() === 'barista-home') {
+      <section class="workspace role-home barista-home">
+        <header class="role-home-header">
+          <div><span class="client-eyebrow">PANEL DE BARRA · {{ todayLabel }}</span><h1>La barra,<br><em>en orden.</em></h1><p>Hola, {{ clientName() }}. Aquí tienes los pedidos que necesitan atención.</p></div>
+          <button mat-flat-button class="primary" (click)="navigate('orders')">Abrir cola de pedidos <span aria-hidden="true">→</span></button>
+        </header>
+        <div class="role-home-kpis barista-kpis">
+          <article><span>PENDIENTES</span><strong>{{ pendingOrders().length }}</strong><small>Esperando preparación</small></article>
+          <article><span>EN PREPARACIÓN</span><strong>{{ preparingOrders().length }}</strong><small>En la barra ahora</small></article>
+          <article><span>LISTOS PARA RECOGER</span><strong>{{ readyOrders().length }}</strong><small>Esperando al cliente</small></article>
+        </div>
+        <section class="role-home-panel barista-queue">
+          <header><div><span class="client-eyebrow">SIGUIENTES EN LA COLA</span><h2>Pedidos activos</h2></div><button mat-button (click)="navigate('orders')">Ver todos →</button></header>
+          @if (orders().some(order => order.state !== 'ENTREGADO' && order.state !== 'CANCELADO')) {
+            @for (order of orders().filter(order => order.state !== 'ENTREGADO' && order.state !== 'CANCELADO').slice(0, 4); track order.backendId) {
+              <article class="barista-queue-row">
+                <span class="queue-turn">{{ order.id }}</span>
+                <div><strong>{{ order.items.join(', ') }}</strong><small>{{ order.time }} · {{ order.age }}</small></div>
+                <span class="status" [class.orange]="order.state === 'EN PREPARACIÓN'" [class.green]="order.state === 'LISTO PARA RECOGER'">{{ order.state }}</span>
+                <button mat-button (click)="navigate('orders')">Gestionar →</button>
+              </article>
+            }
+          } @else {
+            <p class="role-home-empty">No hay pedidos activos ahora. Cuando entre uno nuevo, aparecerá aquí.</p>
+          }
+        </section>
+        <p class="role-home-footnote">La cola se actualiza al entrar en esta pantalla o al abrir Pedidos.</p>
+      </section>
     }
 
     @if (screen() === 'pos') {
       <section class="workspace pos-workspace">
         <div class="pos-main">
           <header class="workspace-header">
-            <div><h1>Carta y Toma de Pedidos</h1><p>Cada pausa, un buen café · Gestión de catálogo y barra</p></div>
-            <button mat-stroked-button class="secondary" (click)="toggleCategoryByName('Bollería')">Cambiar disponibilidad: Bollería</button>
-            <button mat-flat-button class="primary" (click)="showProductModal.set(true)">+ Nuevo producto</button>
+            @if (role() === 'CLIENTE') {
+              <button mat-button class="client-back" (click)="goTo('client')">← Inicio</button>
+              <div><h1>Nuestra Carta</h1><p>Elige algo rico para acompañar tu pausa.</p></div>
+            } @else if (role() === 'PUBLICO') {
+              <button mat-button class="client-back" (click)="goTo('public')">← Inicio</button>
+              <div><h1>Nuestra Carta</h1><p>Descubre nuestros favoritos, preparados con calma.</p></div>
+            } @else {
+              <div><h1>Carta y Toma de Pedidos</h1><p>Cada pausa, un buen café · Gestión de catálogo y barra</p></div>
+              @if (role() === 'ADMIN') {
+                <button mat-stroked-button class="secondary" (click)="toggleCategoryByName('Bollería')">Cambiar disponibilidad: Bollería</button>
+                <button mat-flat-button class="primary" (click)="openProductForm()">+ Nuevo producto</button>
+              }
+            }
           </header>
           <div class="filters">
             <div class="category-tabs">
               @for (category of availableCategoryNames; track category) {
-                <button mat-stroked-button [class.active]="activeCategory() === category" (click)="activeCategory.set(category)">
-                  {{ category }}@if (category === 'Todos') { ({{ products().length }})}
+                <button mat-stroked-button [class.active]="activeCategory() === category" (click)="activeCategory.set(category); searchProducts()">
+                  {{ category }}@if (category === 'Todos') { ({{ productTotal() }})}
                 </button>
               }
             </div>
             <div class="search-row">
               <mat-form-field appearance="outline">
                 <mat-label>Buscar producto</mat-label>
-                <input matInput [ngModel]="search()" (ngModelChange)="search.set($event)" />
+                <input matInput [ngModel]="search()" (ngModelChange)="search.set($event); searchProducts()" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Precio máximo (€)</mat-label>
+                <input matInput type="number" min="0" step="0.01" [ngModel]="maximumPrice()" (ngModelChange)="maximumPrice.set($event); searchProducts()" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Disponibilidad</mat-label>
+                <mat-select [ngModel]="availabilityFilter()" (ngModelChange)="availabilityFilter.set($event); searchProducts()">
+                  <mat-option value="todos">Todos</mat-option>
+                  <mat-option value="true">Disponibles</mat-option>
+                  <mat-option value="false">Agotados</mat-option>
+                </mat-select>
               </mat-form-field>
               <mat-form-field appearance="outline">
                 <mat-label>Excluir alérgeno</mat-label>
@@ -106,7 +249,16 @@
                 }
                 </mat-select>
               </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>ID de alérgeno a excluir</mat-label>
+                <input matInput type="number" min="1" step="1" [ngModel]="allergenIdToExclude()" (ngModelChange)="allergenIdToExclude.set($event); searchProducts()" />
+              </mat-form-field>
             </div>
+            <nav class="product-pagination" aria-label="Paginación de productos">
+              <button mat-stroked-button [disabled]="productPage() === 0 || apiLoading()" (click)="changeProductPage(-1)">Anterior</button>
+              <span>Página {{ productPage() + 1 }} · {{ productTotal() }} productos</span>
+              <button mat-stroked-button [disabled]="!hasNextProductPage || apiLoading()" (click)="changeProductPage(1)">Siguiente</button>
+            </nav>
           </div>
           @if (apiLoading()) {
             <div class="loading-state"><mat-spinner diameter="32" aria-label="Cargando datos"></mat-spinner><span>Cargando datos del backend…</span></div>
@@ -117,7 +269,21 @@
                 <div class="product-title"><strong>{{ product.name }}</strong><span>{{ product.available ? product.category : 'Agotado' }}</span></div>
                 <p>{{ product.description }}</p>
                 <p class="allergens">Alérgenos: {{ product.allergens.join(', ') || 'Ninguno' }}</p>
-                <footer><b class="elegant-number">{{ product.price.toFixed(2).replace('.', ',') }} €</b><button mat-flat-button class="primary add-product" [disabled]="!product.available" (click)="addToCart(product)">＋</button></footer>
+                <button mat-button (click)="loadProductDetails(product)">Ver detalle</button>
+                @if (role() === 'ADMIN') {
+                  <button mat-button class="product-availability" (click)="toggleProductAvailability(product)">
+                    {{ product.productAvailable ? 'Marcar no disponible' : 'Marcar disponible' }}
+                  </button>
+                  <button mat-button (click)="openProductForm(product)">Editar</button>
+                  <button mat-button class="cancel" (click)="deactivateProduct(product)">Dar de baja</button>
+                }
+                <footer><b class="elegant-number">{{ product.price.toFixed(2).replace('.', ',') }} €</b>
+                  @if (role() === 'PUBLICO') {
+                    <button mat-flat-button class="primary add-product" (click)="openSignIn()">Pedir</button>
+                  } @else {
+                    <button mat-flat-button class="primary add-product" [disabled]="!product.available" (click)="addToCart(product)">＋</button>
+                  }
+                </footer>
               </mat-card>
             }
             @if (!apiLoading() && !filteredProducts().length) {
@@ -125,8 +291,9 @@
             }
           </div>
         </div>
+        @if (role() !== 'PUBLICO') {
         <aside class="cart-panel">
-          <header><h2>Nuevo Pedido</h2><span>API Coffee Station</span></header>
+          <header><h2>{{ role() === 'CLIENTE' ? 'Tu pedido' : 'Nuevo Pedido' }}</h2><span>{{ role() === 'CLIENTE' ? 'Tu pausa empieza aquí' : 'API Coffee Station' }}</span></header>
           @for (item of cart(); track item.product.id) {
             <div class="cart-item"><span><span class="elegant-number">{{ item.quantity }} ×</span> {{ item.product.name }}</span><b class="elegant-number">{{ (item.quantity * item.product.price).toFixed(2).replace('.', ',') }} €</b></div>
           }
@@ -149,6 +316,7 @@
           </div>
           <button mat-flat-button class="primary confirm" (click)="confirmOrder()">Confirmar pedido →</button>
         </aside>
+        }
       </section>
     }
 
@@ -173,12 +341,13 @@
                     @for (item of order.items; track item) { <p><span class="elegant-number">{{ item.split(' × ')[0] }} ×</span> {{ item.split(' × ').slice(1).join(' × ') }}</p> }
                     <div class="order-total"><span>Subtotal de artículos</span><b class="elegant-number">{{ order.total.toFixed(2).replace('.', ',') }} €</b></div>
                     <div class="order-actions">
+                      <button mat-button (click)="loadOrderDetails(order)">Ver detalle</button>
                       @if (order.state === 'PENDIENTE') {
                         <button mat-stroked-button class="cancel" (click)="cancelOrder(order)">Cancelar</button>
                         <button mat-flat-button class="primary" (click)="prepareOrder(order)">Preparar →</button>
                       } @else if (order.state === 'EN PREPARACIÓN') {
                         <button mat-flat-button class="primary" (click)="readyOrder(order)">Marcar como listo ✓</button>
-                      } @else {
+                      } @else if (order.state === 'LISTO PARA RECOGER') {
                         <button mat-flat-button class="primary" (click)="deliveredOrder(order)">Entregar pedido</button>
                       }
                     </div>
@@ -223,58 +392,104 @@
     }
 
     @if (screen() === 'client') {
-      <section class="client-app row g-3">
-        <aside class="client-sidebar col-12 col-lg-4">
-          <div class="mobile-brand"><div class="brand dark-brand"><span>coffee</span><strong>station.</strong></div><span>Hola, {{ clientName() }}</span></div>
-          <article class="turn-card">
-            <small>PEDIDO EN CURSO</small><h2>{{ currentOrder()?.id ?? 'Sin pedidos' }}</h2>
-            <div class="progress"><b>1. Recibido</b><b>2. Preparando</b><b>3. Listo</b></div>
-            @for (item of currentOrder()?.items ?? []; track item) { <p>{{ item }}</p> }
-          </article>
-          <h3>Mis pedidos anteriores</h3>
-          <p class="api-note">El backend aún no ofrece historial personal autenticado; aquí solo aparecen pedidos creados en esta sesión.</p>
-          @if (orders().length) {
-            <article class="previous-order"><div><b><span class="elegant-number">{{ orders()[0].time }}</span> · Turno <span class="elegant-number">{{ orders()[0].id }}</span></b><span>{{ orders()[0].state }}</span></div><small>{{ orders()[0].items.join(', ') }} · <span class="elegant-number">{{ orders()[0].total.toFixed(2).replace('.', ',') }} €</span></small></article>
-          } @else {
-            <article class="previous-order"><small>Aún no hay pedidos registrados.</small></article>
-          }
-          <button mat-flat-button class="primary" (click)="screen.set('pos')">+ Hacer nuevo pedido</button>
-        </aside>
-        <section class="client-history col-12 col-lg-8">
-          <h1>Historial completo y estados de pedido (Cliente)</h1>
-          <p>Vista web responsiva para usuarios con rol CLIENTE</p>
-          <table>
-            <thead><tr><th>Turno</th><th>Fecha</th><th>Artículos</th><th>Descuento</th><th>Subtotal</th><th>Estado</th></tr></thead>
-            <tbody>
-              @for (order of orders(); track order.backendId) {
-                <tr><td class="elegant-number">{{ order.id }}</td><td class="elegant-number">{{ order.time }}</td><td>{{ order.items.join(', ') }}</td><td>—</td><td class="elegant-number">{{ order.total.toFixed(2).replace('.', ',') }} €</td><td><span class="status" [class.orange]="order.state === 'EN PREPARACIÓN'" [class.green]="order.state === 'ENTREGADO'" [class.red]="order.state === 'CANCELADO'">{{ order.state }}</span></td></tr>
-              }
-            </tbody>
-          </table>
-          <div class="flow-note">Nota de flujo UX: El botón "Cancelar pedido" solo se muestra al cliente mientras esté en PENDIENTE. Al pasar a EN_PREPARACION, el botón desaparece automáticamente.</div>
+      <section class="client-home">
+        <header class="client-topbar">
+          <div class="brand dark-brand"><span>coffee</span><strong>station.</strong></div>
+          <nav aria-label="Navegación de cliente">
+            <button mat-button class="client-nav-active" (click)="goTo('client')">Inicio</button>
+            <button mat-button (click)="goTo('pos')">La carta</button>
+            <a mat-button href="#client-orders">Mis pedidos</a>
+          </nav>
+          <div class="client-account"><span>Hola, {{ clientName() }}</span><button mat-button class="link-button" (click)="logout()">Salir</button></div>
+        </header>
+
+        <section class="client-hero">
+          <div class="client-hero-copy">
+            <span class="client-eyebrow">COFFEE STATION · TU CAFÉ, A TU RITMO</span>
+            <h1>Un momento para ti.<br><em>Una pausa bien hecha.</em></h1>
+            <p>Descubre nuestra carta y encuentra el café perfecto para acompañar tu día.</p>
+            <div class="client-hero-actions">
+              <button mat-flat-button class="primary" (click)="goTo('pos')">Explorar la carta <span aria-hidden="true">→</span></button>
+              <a href="#client-orders">Ver mis pedidos</a>
+            </div>
+          </div>
+          <div class="client-hero-art" aria-label="Ilustración de una taza de café">
+            <span class="hero-art-caption">HECHO CON CALMA</span>
+            <div class="hero-art-ring"><span>☕</span></div>
+            <span class="hero-art-note">Tu pausa<br>favorita</span>
+          </div>
         </section>
+
+        <section class="client-perks" aria-label="Ventajas de Coffee Station">
+          <article><span>01</span><div><strong>Tu carta, siempre a mano</strong><small>Explora cafés y algo rico para acompañar.</small></div></article>
+          <article><span>02</span><div><strong>Pide en unos pasos</strong><small>Prepara tu pedido desde esta misma página.</small></div></article>
+          <article><span>03</span><div><strong>Sigue el estado</strong><small>Consulta aquí los pedidos de esta sesión.</small></div></article>
+        </section>
+
+        <section class="client-featured">
+          <div class="client-section-heading">
+            <div><span class="client-eyebrow">HECHO PARA DISFRUTAR</span><h2>Un adelanto de la carta</h2></div>
+            <button mat-button class="client-see-menu" (click)="goTo('pos')">Ver toda la carta <span aria-hidden="true">→</span></button>
+          </div>
+          @if (apiLoading() && !products().length) {
+            <div class="loading-state"><mat-spinner diameter="28" aria-label="Cargando carta"></mat-spinner><span>Preparando la carta…</span></div>
+          } @else if (products().length) {
+            <div class="client-featured-grid">
+              @for (product of products().slice(0, 3); track product.id) {
+                <article class="client-product-card">
+                  <div class="client-product-mark" aria-hidden="true">{{ product.category.slice(0, 1) }}</div>
+                  <span>{{ product.category }}</span>
+                  <h3>{{ product.name }}</h3>
+                  <p>{{ product.description }}</p>
+                  <footer><strong>{{ product.price.toFixed(2).replace('.', ',') }} €</strong><button mat-button [disabled]="!product.available" (click)="addToCart(product); goTo('pos')">{{ product.available ? 'Pedir' : 'Agotado' }} <span aria-hidden="true">→</span></button></footer>
+                </article>
+              }
+            </div>
+          } @else {
+            <p class="client-empty-menu">La carta aparecerá aquí cuando el catálogo esté disponible.</p>
+          }
+        </section>
+
+        <section class="client-orders" id="client-orders">
+          <div class="client-section-heading">
+            <div><span class="client-eyebrow">TU ACTIVIDAD</span><h2>Mis pedidos</h2></div>
+            <span class="session-note">Historial de tu cuenta · actualización automática</span>
+          </div>
+          @if (currentOrder(); as order) {
+            <article class="client-current-order">
+              <div class="current-order-icon" aria-hidden="true">◷</div>
+              <div class="current-order-info"><span>PEDIDO EN CURSO · TURNO {{ order.id }}</span><h3>{{ order.state }}</h3><p>{{ order.items.join(', ') }}</p></div>
+              <strong class="elegant-number">{{ order.total.toFixed(2).replace('.', ',') }} €</strong>
+            </article>
+          } @else if (orders().length) {
+            <article class="client-current-order">
+              <div class="current-order-icon" aria-hidden="true">✓</div>
+              <div class="current-order-info"><span>ÚLTIMO PEDIDO · TURNO {{ orders()[0].id }}</span><h3>{{ orders()[0].state }}</h3><p>{{ orders()[0].items.join(', ') }}</p></div>
+              <strong class="elegant-number">{{ orders()[0].total.toFixed(2).replace('.', ',') }} €</strong>
+            </article>
+          } @else {
+            <article class="client-order-empty"><div><strong>Tu próxima pausa empieza con un buen café.</strong><p>Aún no tienes pedidos en tu cuenta. Echa un vistazo a la carta cuando quieras.</p></div><button mat-stroked-button class="secondary" (click)="goTo('pos')">Ver la carta</button></article>
+          }
+          <p class="client-session-note">El historial se carga desde tu cuenta y se actualiza automáticamente cada 15 segundos.</p>
+        </section>
+
+        <footer class="client-footer"><span class="brand dark-brand"><span>coffee</span><strong>station.</strong></span><span>Hecho con calma. Servido con cariño.</span></footer>
       </section>
     }
   </main>
 }
 
 @if (apiError()) {
-  <mat-card appearance="outlined" class="api-toast error" role="alert">
-    <span>{{ apiError() }}</span>
-    <button aria-label="Cerrar aviso" (click)="apiError.set('')">×</button>
-  </mat-card>
+  <app-status-toast [message]="apiError()" tone="error" (dismissed)="apiError.set('')" />
 }
 @if (successMessage()) {
-  <mat-card appearance="outlined" class="api-toast success" role="status">
-    <span>{{ successMessage() }}</span>
-    <button aria-label="Cerrar aviso" (click)="successMessage.set('')">×</button>
-  </mat-card>
+  <app-status-toast [message]="successMessage()" tone="success" (dismissed)="successMessage.set('')" />
 }
 
 @if (showProductModal()) {
   <div class="modal-backdrop" (click)="showProductModal.set(false)">
     <mat-card appearance="outlined" class="modal product-modal" (click)="$event.stopPropagation()">
-      <header><div><h2>Añadir producto a la carta</h2><p>Catálogo Coffee Station · IVA 10% incluido</p></div><button (click)="showProductModal.set(false)">Carta</button></header>
+      <header><div><h2>{{ editingProductId() === null ? 'Añadir producto a la carta' : 'Editar producto' }}</h2><p>Catálogo Coffee Station · IVA 10% incluido</p></div><button (click)="showProductModal.set(false)">Carta</button></header>
       <div class="modal-body">
         <mat-form-field appearance="outline" class="w-100"><mat-label>Nombre del producto</mat-label><input matInput [(ngModel)]="productDraft.name" /></mat-form-field>
         <div class="row g-2">
@@ -282,9 +497,11 @@
           <div class="col-md-6"><mat-form-field appearance="outline" class="w-100"><mat-label>Categoría</mat-label><mat-select [(ngModel)]="productDraft.categoryId"><mat-option value="">Selecciona una categoría</mat-option>@for (category of categories(); track category.id) { <mat-option [value]="category.id">{{ category.nombre }}</mat-option> }</mat-select></mat-form-field></div>
         </div>
         <mat-form-field appearance="outline" class="w-100"><mat-label>Descripción corta</mat-label><input matInput [(ngModel)]="productDraft.description" /></mat-form-field>
-        <label class="checkbox-label"><input type="checkbox" [(ngModel)]="productDraft.noAllergens" /> Confirmo que no contiene alérgenos declarables</label>
+        <mat-form-field appearance="outline" class="w-100"><mat-label>IDs de alérgenos (separados por comas)</mat-label><input matInput [(ngModel)]="productDraft.allergenIds" placeholder="Ejemplo: 1, 3" /></mat-form-field>
+        <p class="api-note">La API devuelve nombres, no IDs. Al editar, introduce la lista completa de IDs para no eliminar alérgenos existentes.</p>
+        <label class="checkbox-label"><input type="checkbox" [(ngModel)]="productDraft.confirmAllergens" /> Confirmo que la lista de alérgenos es completa</label>
       </div>
-      <footer><span>● Disponible al guardar</span><button mat-button (click)="showProductModal.set(false)">Cancelar</button><button mat-flat-button class="primary" (click)="createProduct()">Guardar producto</button></footer>
+      <footer><span>● Disponible al guardar</span><button mat-button (click)="showProductModal.set(false)">Cancelar</button><button mat-flat-button class="primary" (click)="saveProduct()">Guardar producto</button></footer>
     </mat-card>
   </div>
 }
@@ -314,3 +531,31 @@
     </mat-card>
   </div>
 }
+
+@if (productDetail(); as product) {
+  <div class="modal-backdrop" (click)="productDetail.set(null)">
+    <mat-card appearance="outlined" class="modal detail-modal" (click)="$event.stopPropagation()">
+      <header><div><h2>{{ product.name }}</h2><p>{{ product.category }} · {{ product.available ? 'Disponible' : 'No disponible' }}</p></div><button (click)="productDetail.set(null)">Cerrar</button></header>
+      <div class="modal-body">
+        <p>{{ product.description || 'Sin descripción disponible.' }}</p>
+        <p><strong>Precio:</strong> {{ product.price.toFixed(2).replace('.', ',') }} €</p>
+        <p><strong>Alérgenos:</strong> {{ product.allergens.join(', ') || 'Ninguno' }}</p>
+      </div>
+    </mat-card>
+  </div>
+}
+
+@if (orderDetail(); as order) {
+  <div class="modal-backdrop" (click)="orderDetail.set(null)">
+    <mat-card appearance="outlined" class="modal detail-modal" (click)="$event.stopPropagation()">
+      <header><div><h2>Pedido #{{ order.numeroTurno }}</h2><p>{{ order.fecha }} · {{ order.estado }}</p></div><button (click)="orderDetail.set(null)">Cerrar</button></header>
+      <div class="modal-body">
+        @for (line of order.lineas; track $index) {
+          <p>{{ line.cantidad }} × {{ line.productoNombre }} <strong>{{ line.subtotal.toFixed(2).replace('.', ',') }} €</strong></p>
+        }
+      </div>
+    </mat-card>
+  </div>
+}
+
+<router-outlet />

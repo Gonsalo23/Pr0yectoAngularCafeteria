@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -15,20 +16,26 @@ import {
   CafeteriaApiService,
   CreateCoupon,
 } from './cafeteria-api.service';
+import { AuthRole, AuthSessionService } from './auth-session.service';
+import {
+  ApiPage,
+  LineaCarrito,
+  ProductoCarta,
+  ProductSearch,
+  crearProductoCarta,
+} from './models/coffeestation.models';
+import { StatusToastComponent } from './shared/status-toast.component';
+import { Subject, catchError, debounceTime, filter, of, switchMap, timer } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-interface Product {
-  id: number;
-  name: string;
-  category: string;
-  description: string;
-  price: number;
-  allergens: string[];
-  available: boolean;
-}
+class CartItem extends LineaCarrito {
+  get product() {
+    return this.producto;
+  }
 
-interface CartItem {
-  product: Product;
-  quantity: number;
+  get quantity() {
+    return this.cantidad;
+  }
 }
 
 interface Order {
@@ -46,6 +53,8 @@ interface Order {
   selector: 'app-root',
   imports: [
     FormsModule,
+    RouterOutlet,
+    StatusToastComponent,
     MatButtonModule,
     MatCardModule,
     MatFormFieldModule,
@@ -56,26 +65,41 @@ interface Order {
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App {
+export class App implements OnInit {
   private readonly api = inject(CafeteriaApiService);
+  private readonly authSession = inject(AuthSessionService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly productSearchRequests = new Subject<ProductSearch>();
 
   authMode = signal<'login' | 'register'>('login');
-  screen = signal<'auth' | 'pos' | 'orders' | 'reports' | 'client'>('auth');
-  role = signal<'ADMIN' | 'BARISTA' | 'CLIENTE'>('CLIENTE');
+  screen = signal<'public' | 'auth' | 'pos' | 'orders' | 'reports' | 'client' | 'barista-home' | 'admin-home'>('public');
+  role = signal<'PUBLICO' | AuthRole>('PUBLICO');
   activeCategory = signal('Todos');
   search = signal('');
   selectedAllergen = signal('Sin alérgeno');
+  allergenIdToExclude = signal<string | number>('');
+  availabilityFilter = signal<'todos' | 'true' | 'false'>('todos');
+  maximumPrice = signal<string | number>('');
+  productPage = signal(0);
+  readonly productPageSize = 12;
+  productTotal = signal(0);
   couponCode = signal('');
-  clientName = signal('Ana López');
+  clientName = signal('');
   clientEmail = signal('');
+  authPassword = signal('');
+  authBusy = signal(false);
   showProductModal = signal(false);
+  editingProductId = signal<number | null>(null);
   showCouponModal = signal(false);
+  productDetail = signal<ProductoCarta | null>(null);
+  orderDetail = signal<ApiOrder | null>(null);
   orderTab = signal<'active' | 'history' | 'cancelled'>('active');
   apiError = signal('');
   successMessage = signal('');
   apiLoading = signal(false);
   categories = signal<ApiCategory[]>([]);
-  products = signal<Product[]>([]);
+  products = signal<ProductoCarta[]>([]);
   orders = signal<Order[]>([]);
   couponValidation = signal<ApiCouponValidation | null>(null);
   dailySales = signal<{ orders: number; total: number; base: number; tax: number } | null>(null);
@@ -87,7 +111,8 @@ export class App {
     description: '',
     price: '' as string | number,
     categoryId: '',
-    noAllergens: false,
+    allergenIds: '',
+    confirmAllergens: false,
   };
   couponDraft = {
     code: '',
@@ -121,9 +146,73 @@ export class App {
   currentOrder = computed(() =>
     this.orders().find((order) => order.state !== 'ENTREGADO' && order.state !== 'CANCELADO'),
   );
+  pendingOrders = computed(() => this.orders().filter((order) => order.state === 'PENDIENTE'));
+  preparingOrders = computed(() => this.orders().filter((order) => order.state === 'EN PREPARACIÓN'));
+  readyOrders = computed(() => this.orders().filter((order) => order.state === 'LISTO PARA RECOGER'));
+
+  ngOnInit() {
+    const role = this.authSession.role();
+    if (this.authSession.authenticated && role) {
+      this.role.set(role);
+      this.clientName.set(this.authSession.name());
+      this.screen.set(this.screenForRole(role));
+    }
+
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(() => {
+      const screen = this.router.routerState.snapshot.root.firstChild?.data['screen'];
+      if (typeof screen !== 'string') return;
+      const changed = this.screen() !== screen;
+      this.screen.set(screen as ReturnType<typeof this.screen>);
+      if (changed && screen === 'pos') this.requestProducts();
+      if (changed && screen === 'client' && this.authSession.authenticated) void this.loadOrders();
+      if (changed && ['orders', 'barista-home', 'admin-home'].includes(screen)) void this.loadOrders();
+      if (changed && ['reports', 'admin-home'].includes(screen)) void this.loadReports();
+    });
+
+    this.productSearchRequests.pipe(
+      debounceTime(250),
+      switchMap((filters) => this.api.searchProducts(filters).pipe(
+        catchError((error: unknown) => {
+          this.apiError.set(this.getErrorMessage(error));
+          this.apiLoading.set(false);
+          return of(null);
+        }),
+      )),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe((page: ApiPage<ApiProduct> | null) => {
+      if (!page) return;
+      this.productTotal.set(page.totalElements);
+      this.products.set(page.content.map((product) => this.mapProduct(product)));
+      this.apiLoading.set(false);
+    });
+
+    timer(0, 15_000).pipe(
+      switchMap(() => this.authSession.authenticated
+        ? this.api.listOrders$().pipe(
+          catchError((error: unknown) => {
+            this.apiError.set(this.getErrorMessage(error));
+            return of(null);
+          }),
+        )
+        : of(null)),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe((page) => {
+      if (page) this.orders.set(page.content.map((order) => this.mapOrder(order)));
+    });
+
+    if (!this.router.url || this.router.url === '/') {
+      const initialPath = role ? this.pathForScreen(this.screenForRole(role)) : '/inicio';
+      void this.router.navigateByUrl(initialPath, { replaceUrl: true });
+    }
+    void this.loadData();
+    if (role === 'ADMIN' && this.authSession.authenticated) void this.loadReports();
+  }
 
   get subtotal() {
-    return this.cart().reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+    return this.cart().reduce((sum, item) => sum + item.subtotal, 0);
   }
 
   get discount() {
@@ -138,35 +227,165 @@ export class App {
     return ['Todos', ...this.categories().map((category) => category.nombre)];
   }
 
+  get todayLabel() {
+    return new Intl.DateTimeFormat('es-ES', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    }).format(new Date()).toLocaleUpperCase('es-ES');
+  }
+
   get availableAllergens() {
     return [...new Set(this.products().flatMap((product) => product.allergens))].sort();
   }
 
-  setRole(role: 'ADMIN' | 'BARISTA' | 'CLIENTE') {
-    this.role.set(role);
+  get hasNextProductPage() {
+    return (this.productPage() + 1) * this.productPageSize < this.productTotal();
+  }
+
+  searchProducts() {
+    this.productPage.set(0);
+    this.requestProducts();
+  }
+
+  changeProductPage(step: number) {
+    const nextPage = this.productPage() + step;
+    if (nextPage < 0 || (step > 0 && !this.hasNextProductPage)) return;
+    this.productPage.set(nextPage);
+    this.requestProducts();
+  }
+
+  private requestProducts() {
+    const selectedCategory = this.categories().find(
+      (category) => category.nombre === this.activeCategory(),
+    );
+    const rawPrice = String(this.maximumPrice()).trim();
+    const price = rawPrice
+      ? Number(rawPrice.replace(',', '.'))
+      : undefined;
+    const rawAllergenId = String(this.allergenIdToExclude()).trim();
+    const allergenId = rawAllergenId
+      ? Number(rawAllergenId)
+      : undefined;
+    const availability = this.availabilityFilter();
+    const filters: ProductSearch = {
+      page: this.productPage(),
+      size: this.productPageSize,
+      sort: 'nombre,asc',
+      ...(selectedCategory ? { categoriaId: selectedCategory.id } : {}),
+      ...(this.search().trim() ? { nombre: this.search().trim() } : {}),
+      ...(price !== undefined && Number.isFinite(price) && price >= 0
+        ? { precioMaximo: price }
+        : {}),
+      ...(availability !== 'todos' ? { disponible: availability === 'true' } : {}),
+      ...(allergenId !== undefined && Number.isInteger(allergenId) && allergenId > 0
+        ? { excluirAlergenoId: allergenId }
+        : {}),
+    };
+    this.apiLoading.set(true);
+    this.apiError.set('');
+    this.productSearchRequests.next(filters);
+  }
+
+  goTo(screen: ReturnType<typeof this.screen>) {
+    this.screen.set(screen);
+    void this.router.navigateByUrl(this.pathForScreen(screen));
+  }
+
+  private pathForScreen(screen: ReturnType<typeof this.screen>): string {
+    const paths: Record<ReturnType<typeof this.screen>, string> = {
+      public: '/inicio',
+      auth: '/login',
+      pos: '/carta',
+      orders: '/pedidos',
+      reports: '/informes',
+      client: '/cliente',
+      'barista-home': '/barista',
+      'admin-home': '/administracion',
+    };
+    return paths[screen];
+  }
+
+  openSignIn() {
+    this.authMode.set('login');
+    this.goTo('auth');
+  }
+
+  openRegistration() {
+    this.authMode.set('register');
+    this.goTo('auth');
   }
 
   async enter() {
-    this.screen.set(this.role() === 'CLIENTE' ? 'client' : 'pos');
-    await this.loadData();
+    const email = this.clientEmail().trim();
+    const password = this.authPassword();
+    if (!email || !password) {
+      this.apiError.set('Introduce tu correo y contraseña para continuar.');
+      return;
+    }
+
+    this.authBusy.set(true);
+    this.apiError.set('');
+    try {
+      const response = await this.api.login(email, password);
+      const role = this.parseRole(response.rol);
+      this.authSession.start({
+        token: response.token,
+        name: response.nombre,
+        role,
+        expiresInSeconds: response.expiraEnSegundos,
+      });
+      this.role.set(role);
+      this.clientName.set(response.nombre);
+      this.authPassword.set('');
+      this.goTo(this.screenForRole(role));
+      await this.loadData();
+      await this.loadOrders();
+      if (role === 'ADMIN') await this.loadReports();
+    } catch (error) {
+      this.apiError.set(this.getErrorMessage(error));
+    } finally {
+      this.authBusy.set(false);
+    }
   }
 
-  register() {
-    this.apiError.set('El backend todavía no dispone de endpoints de registro ni autenticación.');
+  async register() {
+    const name = this.clientName().trim();
+    const email = this.clientEmail().trim();
+    const password = this.authPassword();
+    if (!name || !email || password.length < 8) {
+      this.apiError.set('Introduce tu nombre, un correo válido y una contraseña de al menos 8 caracteres.');
+      return;
+    }
+
+    this.authBusy.set(true);
+    this.apiError.set('');
+    try {
+      await this.api.register(name, email, password);
+      this.authPassword.set('');
+      this.authMode.set('login');
+      this.role.set('PUBLICO');
+      this.successMessage.set('Cuenta creada. Ya puedes iniciar sesión.');
+    } catch (error) {
+      this.apiError.set(this.getErrorMessage(error));
+    } finally {
+      this.authBusy.set(false);
+    }
   }
 
-  async navigate(screen: 'pos' | 'orders' | 'reports') {
-    this.screen.set(screen);
+  async navigate(screen: 'pos' | 'orders' | 'reports' | 'barista-home' | 'admin-home') {
+    this.goTo(screen);
     this.successMessage.set('');
-    if (screen === 'reports') {
+    if (screen === 'reports' || screen === 'admin-home') {
       await this.loadReports();
-    } else if (screen === 'orders') {
+    }
+    if (screen === 'orders' || screen === 'barista-home' || screen === 'admin-home') {
       await this.loadOrders();
     }
   }
 
-  addToCart(product: Product) {
-    if (!product.available) {
+  addToCart(product: ProductoCarta) {
+    if (!product.canAddToCart()) {
       this.apiError.set('Este producto no está disponible para pedidos.');
       return;
     }
@@ -178,12 +397,58 @@ export class App {
         return;
       }
       this.cart.update((items) => items.map((item) =>
-        item.product.id === product.id ? { ...item, quantity: item.quantity + 1 } : item,
+        item.product.id === product.id ? new CartItem(product, item.quantity + 1) : item,
       ));
     } else {
-      this.cart.update((items) => [...items, { product, quantity: 1 }]);
+      this.cart.update((items) => [...items, new CartItem(product, 1)]);
     }
     this.couponValidation.set(null);
+  }
+
+  async toggleProductAvailability(product: ProductoCarta) {
+    const available = !product.productAvailable;
+    try {
+      await this.api.changeProductAvailability(product.id, available);
+      const categoryAvailable = this.categories().find(
+        (category) => category.nombre === product.category,
+      )?.disponibilidad ?? true;
+      this.products.update((products) => products.map((item) =>
+        item.id === product.id
+          ? crearProductoCarta({
+              id: item.id,
+              nombre: item.name,
+              descripcion: item.description,
+              precio: item.price,
+              disponible: available,
+              activo: true,
+              categoriaNombre: item.category,
+              alergenos: item.allergens,
+            }, categoryAvailable)
+          : item,
+      ));
+      this.successMessage.set(
+        `${product.name}: ${available ? 'disponible' : 'no disponible'}.`,
+      );
+    } catch (error) {
+      this.apiError.set(this.getErrorMessage(error));
+    }
+  }
+
+  async loadProductDetails(product: ProductoCarta) {
+    try {
+      const details = await this.api.getProduct(product.id);
+      this.productDetail.set(this.mapProduct(details));
+    } catch (error) {
+      this.apiError.set(this.getErrorMessage(error));
+    }
+  }
+
+  async loadOrderDetails(order: Order) {
+    try {
+      this.orderDetail.set(await this.api.getOrder(order.backendId));
+    } catch (error) {
+      this.apiError.set(this.getErrorMessage(error));
+    }
   }
 
   async confirmOrder() {
@@ -237,9 +502,12 @@ export class App {
   }
 
   logout() {
-    this.screen.set('auth');
+    this.authSession.clear();
+    this.role.set('PUBLICO');
+    this.goTo('public');
     this.cart.set([]);
     this.couponValidation.set(null);
+    this.authPassword.set('');
   }
 
   setOrderTab(tab: 'active' | 'history' | 'cancelled') {
@@ -283,34 +551,73 @@ export class App {
     await this.toggleCategoryAvailability(category);
   }
 
-  async createProduct() {
+  openProductForm(product?: ProductoCarta) {
+    this.editingProductId.set(product?.id ?? null);
+    this.productDraft = {
+      name: product?.name ?? '',
+      description: product?.description ?? '',
+      price: product?.price ?? '',
+      categoryId: String(this.categories().find((category) => category.nombre === product?.category)?.id ?? ''),
+      allergenIds: '',
+      confirmAllergens: false,
+    };
+    this.showProductModal.set(true);
+  }
+
+  async saveProduct() {
     const categoryId = Number(this.productDraft.categoryId);
     const price = Number(String(this.productDraft.price).replace(',', '.'));
     if (!this.productDraft.name.trim() || !categoryId || !Number.isFinite(price) || price <= 0) {
       this.apiError.set('Completa nombre, categoría y un precio mayor que cero.');
       return;
     }
-    if (!this.productDraft.noAllergens) {
-      this.apiError.set('Confirma que el producto no contiene alérgenos; el backend aún no ofrece catálogo de alérgenos.');
+    const allergenIds = this.productDraft.allergenIds.trim()
+      ? this.productDraft.allergenIds.split(',').map((id) => Number(id.trim()))
+      : [];
+    if (allergenIds.some((id) => !Number.isInteger(id) || id <= 0)) {
+      this.apiError.set('Los IDs de alérgenos deben ser números enteros positivos separados por comas.');
+      return;
+    }
+    if (!this.productDraft.confirmAllergens) {
+      this.apiError.set('Confirma que la lista de alérgenos es completa; la API solo devuelve sus nombres.');
       return;
     }
     try {
-      await this.api.createProduct({
+      const payload = {
         nombre: this.productDraft.name.trim(),
         descripcion: this.productDraft.description.trim(),
         precio: price,
         idCategoria: categoryId,
-        idAlergenos: [],
-      });
+        idAlergenos: allergenIds,
+      };
+      const editingId = this.editingProductId();
+      if (editingId === null) {
+        await this.api.createProduct(payload);
+      } else {
+        await this.api.updateProduct(editingId, payload);
+      }
       this.showProductModal.set(false);
+      this.editingProductId.set(null);
       this.productDraft = {
         name: '',
         description: '',
         price: '',
         categoryId: '',
-        noAllergens: false,
+        allergenIds: '',
+        confirmAllergens: false,
       };
-      this.successMessage.set('Producto creado correctamente.');
+      this.successMessage.set(editingId === null ? 'Producto creado correctamente.' : 'Producto actualizado correctamente.');
+      await this.loadData();
+    } catch (error) {
+      this.apiError.set(this.getErrorMessage(error));
+    }
+  }
+
+  async deactivateProduct(product: ProductoCarta) {
+    if (!confirm(`¿Quieres dar de baja "${product.name}"?`)) return;
+    try {
+      await this.api.deactivateProduct(product.id);
+      this.successMessage.set(`${product.name} se ha dado de baja.`);
       await this.loadData();
     } catch (error) {
       this.apiError.set(this.getErrorMessage(error));
@@ -352,17 +659,12 @@ export class App {
     this.apiLoading.set(true);
     this.apiError.set('');
     try {
-      const [products, categories, orders] = await Promise.all([
-        this.api.listProducts(),
-        this.api.listCategories(),
-        this.role() === 'CLIENTE' ? Promise.resolve([]) : this.api.listOrders(),
-      ]);
+      const categories = await this.api.listCategories();
       this.categories.set(categories);
-      this.products.set(products.map((product) => this.mapProduct(product)));
-      this.orders.set(orders.map((order) => this.mapOrder(order)));
+      this.requestProducts();
+      if (this.authSession.authenticated) await this.loadOrders();
     } catch (error) {
       this.apiError.set(this.getErrorMessage(error));
-    } finally {
       this.apiLoading.set(false);
     }
   }
@@ -414,17 +716,9 @@ export class App {
     }
   }
 
-  private mapProduct(product: ApiProduct): Product {
+  private mapProduct(product: ApiProduct): ProductoCarta {
     const category = this.categories().find((item) => item.nombre === product.categoriaNombre);
-    return {
-      id: product.id,
-      name: product.nombre,
-      category: product.categoriaNombre,
-      description: product.descripcion ?? '',
-      price: product.precio,
-      allergens: product.alergenos ?? [],
-      available: product.disponible && (category?.disponibilidad ?? true),
-    };
+    return crearProductoCarta(product, category?.disponibilidad ?? true);
   }
 
   private mapOrder(order: ApiOrder): Order {
@@ -450,6 +744,19 @@ export class App {
       cancelado: 'CANCELADO',
     };
     return labels[state.toLowerCase()] ?? state.toUpperCase();
+  }
+
+  private parseRole(role: string): AuthRole {
+    const normalized = role.toUpperCase();
+    if (normalized === 'ADMIN' || normalized === 'BARISTA' || normalized === 'CLIENTE') {
+      return normalized;
+    }
+    throw new Error('El backend devolvió un rol no reconocido.');
+  }
+
+  private screenForRole(role: AuthRole) {
+    if (role === 'CLIENTE') return 'client' as const;
+    return role === 'BARISTA' ? 'barista-home' as const : 'admin-home' as const;
   }
 
   private getErrorMessage(error: unknown): string {
