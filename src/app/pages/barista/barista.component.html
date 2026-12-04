@@ -1,0 +1,9 @@
+<main class="role-home barista-home">
+  <header class="role-home-header"><div><span class="client-eyebrow">BARISTA · SALA DE OPERACIONES</span><h1>Cola de preparación</h1></div><button mat-flat-button class="primary" (click)="ordersUrl()">Gestionar pedidos →</button></header>
+  @if (error()) { <p class="api-note" role="alert">{{ error() }}</p>}
+  <section class="role-home-kpis barista-kpis"><article><span>PENDIENTES</span><strong>{{ orders().filter(o => o.estado === 'pendiente').length }}</strong></article><article><span>EN PREPARACIÓN</span><strong>{{ orders().filter(o => o.estado === 'en_preparacion').length }}</strong></article><article><span>LISTOS</span><strong>{{ orders().filter(o => o.estado === 'listo').length }}</strong></article></section>
+  <section class="role-home-panel barista-queue"><header><h2>Cola activa</h2><button mat-button (click)="load()">Actualizar</button></header>
+    @for (order of orders(); track order.id) { @if (order.estado !== 'entregado' && order.estado !== 'cancelado') { <div class="barista-queue-row"><strong class="queue-turn">#{{ order.numeroTurno }}</strong><div><strong>{{ order.lineas.map(l => l.cantidad + ' × ' + l.productoNombre).join(', ') }}</strong><small>{{ order.estado }}</small></div><button mat-button (click)="ordersUrl()">Abrir</button></div> }} @empty { <p class="role-home-empty">No hay pedidos activos.</p> }
+  </section>
+  <div class="public-account"><button mat-button (click)="menu()">Carta</button><button mat-button (click)="logout()">Salir</button></div>
+</main>

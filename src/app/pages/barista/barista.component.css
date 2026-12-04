@@ -1,0 +1,4 @@
+:host { display: block; }
+.barista-home { min-height: 100vh; }
+.barista-queue-row { grid-template-columns: 54px minmax(0, 1fr) auto; }
+.public-account { justify-content: flex-end; padding-top: 1rem; }
