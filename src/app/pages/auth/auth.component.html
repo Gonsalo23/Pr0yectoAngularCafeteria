@@ -1,0 +1,29 @@
+<main class="auth-page">
+  <mat-card appearance="outlined" class="auth-card">
+    <header class="auth-header"><div class="brand"><span>coffee</span><strong>station.</strong></div><p>Hecho con calma. Servido con cariño.<br>Una buena mañana empieza en Coffee Station.</p></header>
+    <div class="auth-tabs">
+      <button mat-stroked-button [class.active]="mode() === 'login'" (click)="mode.set('login')">Iniciar sesión</button>
+      <button mat-stroked-button [class.active]="mode() === 'register'" (click)="mode.set('register')">Crear cuenta</button>
+    </div>
+    @if (error()) { <p class="api-note" role="alert">{{ error() }}</p> }
+    @if (success()) { <p class="api-note" role="status">{{ success() }}</p> }
+    @if (mode() === 'login') {
+      <div class="auth-content">
+        <h1>Bienvenido de nuevo</h1><p class="muted">Accede con la cuenta de Coffee Station</p>
+        <mat-form-field appearance="outline" class="w-100"><mat-label>Correo electrónico</mat-label><input matInput type="email" [ngModel]="email()" (ngModelChange)="email.set($event)" /></mat-form-field>
+        <mat-form-field appearance="outline" class="w-100"><mat-label>Contraseña</mat-label><input matInput type="password" autocomplete="current-password" [ngModel]="password()" (ngModelChange)="password.set($event)" /></mat-form-field>
+        <button mat-flat-button class="primary auth-submit" [disabled]="busy()" (click)="enter()">{{ busy() ? 'Conectando…' : 'Entrar a Coffee Station →' }}</button>
+        <button mat-button class="auth-return" (click)="logout()">← Volver a la página pública</button>
+      </div>
+    } @else {
+      <div class="auth-content register-content">
+        <h1>Únete a Coffee Station</h1><p class="muted">Regístrate para hacer pedidos</p>
+        <mat-form-field appearance="outline" class="w-100"><mat-label>Nombre completo</mat-label><input matInput [ngModel]="name()" (ngModelChange)="name.set($event)" /></mat-form-field>
+        <mat-form-field appearance="outline" class="w-100"><mat-label>Correo electrónico</mat-label><input matInput type="email" [ngModel]="email()" (ngModelChange)="email.set($event)" /></mat-form-field>
+        <mat-form-field appearance="outline" class="w-100"><mat-label>Contraseña (mín. 8 caracteres)</mat-label><input matInput type="password" autocomplete="new-password" [ngModel]="password()" (ngModelChange)="password.set($event)" /></mat-form-field>
+        <button mat-flat-button class="primary auth-submit" [disabled]="busy()" (click)="register()">{{ busy() ? 'Creando cuenta…' : 'Crear cuenta de cliente' }}</button>
+        <button mat-button class="auth-return" (click)="logout()">← Volver a la página pública</button>
+      </div>
+    }
+  </mat-card>
+</main>

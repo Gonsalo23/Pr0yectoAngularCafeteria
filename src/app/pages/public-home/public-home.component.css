@@ -1,0 +1,8 @@
+:host { display: block; }
+.public-home { max-width: 1440px; margin: auto; }
+.public-favorites { scroll-margin-top: 1rem; }
+.loading-state { display: flex; align-items: center; gap: .75rem; min-height: 5rem; }
+@media (max-width: 640px) {
+  .public-favorites { padding-top: 1.5rem; }
+  .public-favorite-grid { grid-template-columns: 1fr; }
+}

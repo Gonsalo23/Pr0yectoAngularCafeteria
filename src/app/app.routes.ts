@@ -2,7 +2,14 @@ import { Routes } from '@angular/router';
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthSessionService, AuthRole } from './auth-session.service';
-import { ScreenRouteComponent } from './shared/screen-route.component';
+import { PublicHomeComponent } from './pages/public-home/public-home.component';
+import { AuthComponent } from './pages/auth/auth.component';
+import { MenuComponent } from './pages/menu/menu.component';
+import { OrdersComponent } from './pages/orders/orders.component';
+import { ReportsComponent } from './pages/reports/reports.component';
+import { ClientComponent } from './pages/client/client.component';
+import { BaristaComponent } from './pages/barista/barista.component';
+import { AdminComponent } from './pages/admin/admin.component';
 
 const roleGuard = (roles: AuthRole[]): CanActivateFn => () => {
   const session = inject(AuthSessionService);
@@ -15,38 +22,33 @@ const roleGuard = (roles: AuthRole[]): CanActivateFn => () => {
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },
-  { path: 'inicio', component: ScreenRouteComponent, data: { screen: 'public' } },
-  { path: 'login', component: ScreenRouteComponent, data: { screen: 'auth' } },
-  { path: 'carta', component: ScreenRouteComponent, data: { screen: 'pos' } },
+  { path: 'inicio', component: PublicHomeComponent },
+  { path: 'login', component: AuthComponent },
+  { path: 'carta', component: MenuComponent },
   {
     path: 'cliente',
-    component: ScreenRouteComponent,
+    component: ClientComponent,
     canActivate: [roleGuard(['CLIENTE'])],
-    data: { screen: 'client' },
   },
   {
     path: 'barista',
-    component: ScreenRouteComponent,
+    component: BaristaComponent,
     canActivate: [roleGuard(['BARISTA'])],
-    data: { screen: 'barista-home' },
   },
   {
     path: 'administracion',
-    component: ScreenRouteComponent,
+    component: AdminComponent,
     canActivate: [roleGuard(['ADMIN'])],
-    data: { screen: 'admin-home' },
   },
   {
     path: 'pedidos',
-    component: ScreenRouteComponent,
+    component: OrdersComponent,
     canActivate: [roleGuard(['ADMIN', 'BARISTA'])],
-    data: { screen: 'orders' },
   },
   {
     path: 'informes',
-    component: ScreenRouteComponent,
+    component: ReportsComponent,
     canActivate: [roleGuard(['ADMIN'])],
-    data: { screen: 'reports' },
   },
   { path: '**', redirectTo: 'inicio' },
 ];

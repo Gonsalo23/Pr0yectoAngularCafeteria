@@ -1,0 +1,6 @@
+:host { display: block; }
+.auth-page { min-height: 100vh; }
+.auth-card { margin: 0 auto; }
+.auth-content { display: flex; flex-direction: column; }
+.api-note[role='alert'] { color: #a33b32; }
+.api-note[role='status'] { color: #365d4d; }

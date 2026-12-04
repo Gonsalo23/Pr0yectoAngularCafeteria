@@ -12,7 +12,7 @@ describe('CafeteriaApiService', () => {
   let session: AuthSessionService;
 
   beforeEach(() => {
-    sessionStorage.removeItem('coffee-station-session');
+    localStorage.removeItem('coffee-station-session');
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([authInterceptor])),
