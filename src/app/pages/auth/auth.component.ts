@@ -7,6 +7,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { CafeteriaApiService } from '../../cafeteria-api.service';
 import { AuthRole, AuthSessionService } from '../../auth-session.service';
+import { isValidSpanishDni } from '../../shared/dni.util';
 
 @Component({
   selector: 'app-auth',
@@ -20,6 +21,7 @@ export class AuthComponent {
   private readonly router = inject(Router);
   readonly mode = signal<'login' | 'register'>('login');
   readonly name = signal('');
+  readonly dni = signal('');
   readonly email = signal('');
   readonly password = signal('');
   readonly busy = signal(false);
@@ -47,14 +49,20 @@ export class AuthComponent {
   }
 
   async register() {
+    const dni = this.dni().trim().toUpperCase();
     if (!this.name().trim() || !this.email().trim() || this.password().length < 8) {
       this.error.set('Completa nombre, correo y una contraseña de al menos 8 caracteres.');
+      return;
+    }
+    if (!isValidSpanishDni(dni)) {
+      this.error.set('Introduce un DNI válido con 8 números y su letra correcta.');
       return;
     }
     this.busy.set(true);
     this.error.set('');
     try {
-      await this.api.register(this.name().trim(), this.email().trim(), this.password());
+      await this.api.register(this.name().trim(), dni, this.email().trim(), this.password());
+      this.dni.set('');
       this.password.set('');
       this.mode.set('login');
       this.success.set('Cuenta creada. Ya puedes iniciar sesión.');

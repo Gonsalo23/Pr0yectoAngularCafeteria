@@ -1,0 +1,10 @@
+:host { display: block; }
+.client-home { min-height: 100vh; margin: 0 auto; }
+.client-topbar nav { display: flex; align-items: center; }
+.client-account { display: flex; align-items: center; gap: .5rem; }
+.client-orders { scroll-margin-top: 1rem; }
+.client-current-order { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+@media (max-width: 640px) {
+  .client-topbar { flex-wrap: wrap; }
+  .client-current-order { align-items: flex-start; }
+}

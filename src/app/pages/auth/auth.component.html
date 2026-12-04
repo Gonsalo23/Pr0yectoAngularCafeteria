@@ -19,6 +19,7 @@
       <div class="auth-content register-content">
         <h1>Únete a Coffee Station</h1><p class="muted">Regístrate para hacer pedidos</p>
         <mat-form-field appearance="outline" class="w-100"><mat-label>Nombre completo</mat-label><input matInput [ngModel]="name()" (ngModelChange)="name.set($event)" /></mat-form-field>
+        <mat-form-field appearance="outline" class="w-100"><mat-label>DNI</mat-label><input matInput autocomplete="off" maxlength="9" placeholder="12345678Z" [ngModel]="dni()" (ngModelChange)="dni.set($event.toUpperCase())" /></mat-form-field>
         <mat-form-field appearance="outline" class="w-100"><mat-label>Correo electrónico</mat-label><input matInput type="email" [ngModel]="email()" (ngModelChange)="email.set($event)" /></mat-form-field>
         <mat-form-field appearance="outline" class="w-100"><mat-label>Contraseña (mín. 8 caracteres)</mat-label><input matInput type="password" autocomplete="new-password" [ngModel]="password()" (ngModelChange)="password.set($event)" /></mat-form-field>
         <button mat-flat-button class="primary auth-submit" [disabled]="busy()" (click)="register()">{{ busy() ? 'Creando cuenta…' : 'Crear cuenta de cliente' }}</button>

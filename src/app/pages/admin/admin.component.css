@@ -1,0 +1,4 @@
+:host { display: block; }
+.admin-home { min-height: 100vh; }
+.role-home-header { align-items: center; }
+.admin-shortcuts { min-width: 14rem; }

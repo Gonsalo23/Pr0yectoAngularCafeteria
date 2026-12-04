@@ -1,0 +1,7 @@
+<main class="role-home admin-home">
+  <header class="role-home-header"><div><span class="client-eyebrow">ADMINISTRACIÓN · COFFEE STATION</span><h1>Resumen del día</h1></div><button mat-flat-button class="primary" (click)="reports()">Ver informes →</button></header>
+  @if (error()) { <p class="api-note" role="alert">{{ error() }}</p>}
+  <section class="role-home-kpis"><article><span>PEDIDOS ACTIVOS</span><strong>{{ orderCount() }}</strong></article><article><span>VENTAS DE HOY</span><strong>{{ dailySales().toFixed(2).replace('.', ',') }} €</strong></article><article><span>PRODUCTOS TOP</span><strong>{{ ranking().length }}</strong></article><article><span>INFORMES</span><strong>Hoy</strong></article></section>
+  <div class="admin-home-lower"><section class="role-home-panel"><header><h2>Productos más vendidos</h2></header>@for (item of ranking(); track item.nombre; let i = $index) { <div class="admin-ranking-row"><span>{{ i + 1 }}</span><strong>{{ item.nombre }}</strong><small>{{ item.totalVendido }} uds.</small></div> }</section>
+  <section class="role-home-panel admin-shortcuts"><h2>Accesos rápidos</h2><button mat-stroked-button (click)="menu()">Gestionar carta →</button><button mat-stroked-button (click)="orders()">Gestionar pedidos →</button><button mat-stroked-button (click)="reports()">Ver informes →</button><button mat-stroked-button (click)="logout()">Cerrar sesión</button></section></div>
+</main>
