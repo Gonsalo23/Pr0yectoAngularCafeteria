@@ -48,6 +48,97 @@
 html, body { margin: 0; min-height: 100%; background: #f5f2e9; }
 body { font-family: "Inter", "Helvetica Neue", Arial, sans-serif; }
 
+app-root button.mat-mdc-button-base {
+  max-width: 100%;
+  min-width: 44px;
+  min-height: 40px;
+  border-radius: 10px;
+  font-size: .8rem;
+  font-weight: 600;
+  line-height: 1.25;
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  touch-action: manipulation;
+}
+
+app-root button:not(.mat-mdc-button-base) {
+  max-width: 100%;
+  min-height: 40px;
+  border-radius: 9px;
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease, transform .18s ease;
+  touch-action: manipulation;
+}
+
+app-root button.mat-mdc-button-base:hover:not(:disabled) { transform: translateY(-1px); }
+app-root button.mat-mdc-button-base:active:not(:disabled) { transform: scale(.97); }
+app-root button:focus-visible { outline: 3px solid #b8c8ad; outline-offset: 2px; }
+app-root button.mat-mdc-button-base:disabled { cursor: not-allowed; transform: none; }
+
+app-root button.primary.mat-mdc-unelevated-button,
+app-root button.primary:not(.mat-mdc-button-base) {
+  min-height: 42px;
+  border: 1px solid #29463f;
+  border-radius: 11px;
+  background: #29463f;
+  box-shadow: 0 4px 11px #29463f1c;
+  color: #fffdf8;
+  font-weight: 650;
+}
+
+app-root button.primary.mat-mdc-unelevated-button:hover:not(:disabled),
+app-root button.primary:not(.mat-mdc-button-base):hover:not(:disabled) {
+  background: #1c3432;
+  box-shadow: 0 7px 16px #29463f2b;
+}
+
+app-root button.mat-mdc-outlined-button { border-color: #d6ddd4; background: #fffdf8; color: #42584d; }
+app-root button.mat-mdc-outlined-button:hover:not(:disabled) { border-color: #9eaf9f; background: #f0f3eb; }
+
+app-root .mat-mdc-form-field {
+  --mdc-outlined-text-field-container-shape: 12px;
+  --mdc-outlined-text-field-outline-color: #d6ddd4;
+  --mdc-outlined-text-field-hover-outline-color: #859788;
+  --mdc-outlined-text-field-focus-outline-color: #29463f;
+  --mdc-outlined-text-field-input-text-color: #2e3934;
+  --mdc-outlined-text-field-label-text-color: #68776d;
+  --mdc-outlined-text-field-focus-label-text-color: #29463f;
+  --mdc-outlined-text-field-caret-color: #29463f;
+  min-width: 0;
+}
+
+app-root .mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  border-radius: 12px;
+  background: #fffefa;
+  transition: box-shadow .18s ease, background-color .18s ease;
+}
+
+app-root .mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper { background: #fff; box-shadow: 0 0 0 3px #29463f12, 0 5px 14px #29463f0d; }
+app-root .mat-mdc-form-field input,
+app-root .mat-mdc-form-field textarea,
+app-root .mat-mdc-select-value { font-size: .88rem; }
+app-root .mat-mdc-form-field input::placeholder,
+app-root .mat-mdc-form-field textarea::placeholder { color: #929b92; opacity: 1; }
+
+app-root .auth-tabs button,
+app-root .category-tabs button,
+app-root .segmented button { min-height: 40px; }
+app-root .category-tabs button { white-space: nowrap; }
+
+app-root .product-card footer .add-product {
+  width: auto;
+  min-width: 106px;
+  min-height: 42px;
+  padding: 0 15px;
+  white-space: nowrap;
+}
+
+app-root .product-card footer .add-product .mdc-button__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  white-space: nowrap;
+}
+
 @media (max-width: 900px) {
   app-root .auth-page { padding: 12px; }app-root .auth-card { width: 100%; max-width: 470px; }
   app-root .app-shell { grid-template-columns: minmax(0, 1fr); padding: 0; }app-root .sidebar { width: 100%; height: auto; min-height: 76px; border-radius: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px 18px; }app-root .sidebar-brand small { display: none; }app-root .sidebar nav { min-width: 0; margin: 0; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; }app-root .sidebar nav button { width: auto; min-height: 40px; }app-root .profile { display: none; }app-root .workspace { border: 1px solid var(--line); border-radius: 0; min-height: calc(100vh - 76px); }
@@ -201,4 +292,29 @@ app-root .role-home-footnote { margin: 12px 0 0; color: #8b938b; font-size: 9px;
   app-root .barista-queue-row .status { grid-column: 2; justify-self: start; }
   app-root .barista-queue-row > button { grid-column: 3; grid-row: 1 / 3; }
   app-root .role-home-panel > header { flex-wrap: wrap; }
+}
+
+@media (max-width: 640px) {
+  app-root button.mat-mdc-button-base,
+  app-root button:not(.mat-mdc-button-base) { min-height: 44px; }
+  app-root .workspace-header > button,
+  app-root .role-home-header > button,
+  app-root .auth-submit,
+  app-root .confirm { width: 100%; }
+  app-root .coupon-line { grid-template-columns: minmax(0, 1fr) minmax(88px, auto); gap: .5rem; }
+  app-root .coupon-line .primary { width: auto; min-width: 88px; padding: 0 11px; white-space: nowrap; }
+  app-root .search-row mat-form-field,
+  app-root .coupon-line mat-form-field { width: 100%; }
+  app-root .product-card footer .add-product { width: auto; min-width: 102px; min-height: 44px; }
+  app-root .product-pagination { flex-wrap: wrap; }
+  app-root .product-pagination button { flex: 1 1 110px; }
+  app-root .product-pagination span { flex: 1 0 100%; order: -1; text-align: center; }
+  app-root .order-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  app-root .order-actions button { min-width: 0; min-height: 44px; padding-inline: 8px; white-space: normal; }
+  app-root .modal footer button { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  app-root button.mat-mdc-button-base,
+  app-root .mat-mdc-text-field-wrapper { scroll-behavior: auto; transition-duration: .01ms; }
 }

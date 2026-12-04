@@ -46,11 +46,12 @@ describe('CafeteriaApiService', () => {
   });
 
   it('registers customer accounts using the Spring request fields', async () => {
-    const registration = api.register('Cliente', 'client@example.com', 'password123');
+    const registration = api.register('Cliente', '12345678Z', 'client@example.com', 'password123');
     const request = http.expectOne('/auth/registro');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
       nombre: 'Cliente',
+      dni: '12345678Z',
       email: 'client@example.com',
       password: 'password123',
     });

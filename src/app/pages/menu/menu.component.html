@@ -1,0 +1,83 @@
+<main class="workspace pos-workspace">
+  <div class="pos-main">
+    <header class="workspace-header"><button mat-button class="client-back" (click)="home()">← Inicio</button><div><h1>Nuestra Carta</h1><p>Elige algo rico para acompañar tu pausa.</p></div>
+      @if (session.role() === 'ADMIN') { <button mat-flat-button class="primary" (click)="openProductForm()">+ Nuevo producto</button> }
+    </header>
+    @if (!session.authenticated && error()) { <p class="inline-feedback error" role="alert">{{ error() }}</p>}
+    <div class="filters">
+      <div class="category-tabs" aria-label="Filtrar por categoría">@for (name of categoryNames; track name) { <button mat-stroked-button [class.active]="category() === name" (click)="category.set(name); page.set(0); searchProducts()">{{ name }}</button> }</div>
+      <div class="filter-panel">
+        <div class="filter-heading"><span class="filter-heading-icon" aria-hidden="true">⌕</span><div><strong>Encuentra tu favorito</strong><small>Filtra la carta a tu gusto</small></div></div>
+        <div class="search-row">
+          <mat-form-field appearance="outline" class="search-field">
+            <mat-label>Buscar producto</mat-label><input matInput [ngModel]="search()" (ngModelChange)="search.set($event); page.set(0); searchProducts()" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Precio máximo</mat-label><span matTextSuffix>€</span><input matInput type="number" min="0" step="0.5" [ngModel]="maximumPrice()" (ngModelChange)="maximumPrice.set($event); page.set(0); searchProducts()" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Disponibilidad</mat-label><mat-select [ngModel]="availability()" (ngModelChange)="availability.set($event); page.set(0); searchProducts()"><mat-option value="todos">Todos</mat-option><mat-option value="true">Disponibles</mat-option><mat-option value="false">Agotados</mat-option></mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+    @if (loading()) { <div class="loading-state"><mat-spinner diameter="32"></mat-spinner><span>Cargando datos…</span></div> }
+    <div class="product-grid row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+      @for (product of products(); track product.id) {
+        <mat-card appearance="outlined" class="product-card col">
+          <div class="product-title"><strong>{{ product.name }}</strong><span>{{ product.available ? product.category : 'Agotado' }}</span></div>
+          <p>{{ product.description }}</p><p class="allergens">Alérgenos: {{ product.allergens.join(', ') || 'Ninguno' }}</p>
+          <button mat-button (click)="detail(product)">Ver detalle</button>
+          @if (session.role() === 'ADMIN') { <button mat-button (click)="toggleAvailability(product)">Cambiar disponibilidad</button><button mat-button (click)="openProductForm(product)">Editar</button><button mat-button (click)="deactivate(product)">Dar de baja</button> }
+          <footer><b class="elegant-number">{{ product.price.toFixed(2).replace('.', ',') }} €</b>
+            @if (!session.authenticated) {
+              <button mat-flat-button class="primary add-product" (click)="login()"><span class="add-product-icon" aria-hidden="true">→</span><span>Pedir</span></button>
+            } @else {
+              <button mat-flat-button class="primary add-product" [disabled]="!product.available" (click)="add(product)"><span class="add-product-icon" aria-hidden="true">+</span><span>Añadir</span></button>
+            }
+          </footer>
+        </mat-card>
+      }
+    </div>
+    <nav class="product-pagination"><button mat-stroked-button [disabled]="page() === 0" (click)="changePage(-1)">Anterior</button><span>Página {{ page() + 1 }} · {{ productTotal() }} productos</span><button mat-stroked-button [disabled]="!hasNext" (click)="changePage(1)">Siguiente</button></nav>
+  </div>
+  @if (session.authenticated) {
+    <aside class="cart-panel">
+      <header class="cart-heading"><div><h2>Tu pedido</h2><span>Tu pausa empieza aquí</span></div><span class="cart-bag" aria-hidden="true">☕</span></header>
+      @if (cart().length) {
+        <div class="cart-lines">@for (line of cart(); track line.product.id) { <div class="cart-item"><span><small>{{ line.quantity }} ×</small> {{ line.product.name }}</span><b>{{ (line.quantity * line.product.price).toFixed(2).replace('.', ',') }} €</b></div> }</div>
+      } @else { <div class="cart-empty"><span aria-hidden="true">☕</span><p>Aún no has añadido nada.<br>Elige algo rico de la carta.</p></div> }
+      <section class="coupon-box">
+        <div class="coupon-heading"><span class="coupon-icon" aria-hidden="true">%</span><div><strong>¿Tienes un cupón?</strong><small>Escríbelo aquí para aplicarlo</small></div></div>
+        <div class="coupon-line"><mat-form-field appearance="outline"><mat-label>Código promocional</mat-label><input matInput autocomplete="off" placeholder="EJ. CAFE10" [ngModel]="couponCode()" (ngModelChange)="couponCode.set($event.toUpperCase()); couponError.set('')" /></mat-form-field><button mat-flat-button class="primary" (click)="validateCoupon()">Aplicar</button></div>
+        @if (couponError()) { <p class="inline-feedback error coupon-feedback" role="alert">{{ couponError() }}</p> }
+        @if (coupon()?.valido) { <div class="coupon-applied" role="status">✓ {{ coupon()?.mensaje }} · Ahorras {{ discount.toFixed(2).replace('.', ',') }} €</div> }
+      </section>
+      @if (error()) { <p class="inline-feedback error" role="alert">{{ error() }}</p> }
+      @if (success()) { <p class="inline-feedback success" role="status">{{ success() }}</p> }
+      <div class="cart-totals"><div><span>Subtotal</span><b>{{ subtotal.toFixed(2).replace('.', ',') }} €</b></div><div><span>Descuento</span><b>-{{ discount.toFixed(2).replace('.', ',') }} €</b></div><div class="grand-total"><span>Total</span><b>{{ orderTotal.toFixed(2).replace('.', ',') }} €</b></div></div>
+      <button mat-flat-button class="primary confirm" (click)="confirm()">Confirmar pedido →</button>
+    </aside>
+  }
+</main>
+@if (showProductModal()) {
+  <div class="modal-backdrop" (click)="showProductModal.set(false)"><mat-card appearance="outlined" class="modal product-modal" (click)="$event.stopPropagation()">
+    <header><div><h2>{{ editingId() === null ? 'Nuevo producto' : 'Editar producto' }}</h2></div><button (click)="showProductModal.set(false)">Cerrar</button></header>
+    <div class="modal-body">
+      <mat-form-field appearance="outline" class="w-100"><mat-label>Nombre</mat-label><input matInput [ngModel]="draft().name" (ngModelChange)="draft.update(d => ({...d, name: $event}))" /></mat-form-field>
+      <mat-form-field appearance="outline" class="w-100"><mat-label>Descripción</mat-label><input matInput [ngModel]="draft().description" (ngModelChange)="draft.update(d => ({...d, description: $event}))" /></mat-form-field>
+      <mat-form-field appearance="outline" class="w-100"><mat-label>Precio</mat-label><input matInput type="number" [ngModel]="draft().price" (ngModelChange)="draft.update(d => ({...d, price: $event}))" /></mat-form-field>
+      <mat-form-field appearance="outline" class="w-100"><mat-label>Categoría</mat-label><mat-select [ngModel]="draft().categoryId" (ngModelChange)="draft.update(d => ({...d, categoryId: $event}))">@for (category of categories(); track category.id) { <mat-option [value]="category.id">{{ category.nombre }}</mat-option> }</mat-select></mat-form-field>
+      <mat-form-field appearance="outline" class="w-100"><mat-label>IDs de alérgenos separados por comas</mat-label><input matInput [ngModel]="draft().allergenIds" (ngModelChange)="draft.update(d => ({...d, allergenIds: $event}))" /></mat-form-field>
+    </div>
+    <footer><button mat-button (click)="showProductModal.set(false)">Cancelar</button><button mat-flat-button class="primary" (click)="saveProduct()">Guardar</button></footer>
+  </mat-card></div>
+}
+@if (selectedProduct(); as product) {
+  <div class="modal-backdrop" (click)="selectedProduct.set(null)">
+    <mat-card appearance="outlined" class="modal detail-modal" (click)="$event.stopPropagation()">
+      <header><div><h2>{{ product.name }}</h2><p>{{ product.category }} · {{ product.available ? 'Disponible' : 'No disponible' }}</p></div><button (click)="selectedProduct.set(null)">Cerrar</button></header>
+      <div class="modal-body"><p>{{ product.description || 'Sin descripción disponible.' }}</p><p><strong>Precio:</strong> {{ product.price.toFixed(2).replace('.', ',') }} €</p><p><strong>Alérgenos:</strong> {{ product.allergens.join(', ') || 'Ninguno' }}</p></div>
+    </mat-card>
+  </div>
+}

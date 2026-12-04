@@ -28,4 +28,5 @@ export class PublicHomeComponent implements OnInit {
   }
 
   login() { void this.router.navigateByUrl('/login'); }
+  menu() { void this.router.navigateByUrl('/carta'); }
 }

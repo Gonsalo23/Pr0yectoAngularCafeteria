@@ -44,10 +44,11 @@ export class CafeteriaApiService {
     );
   }
 
-  register(name: string, email: string, password: string): Promise<ApiUser> {
+  register(name: string, dni: string, email: string, password: string): Promise<ApiUser> {
     return firstValueFrom(
       this.http.post<ApiUser>('/auth/registro', {
         nombre: name,
+        dni,
         email,
         password,
       }),

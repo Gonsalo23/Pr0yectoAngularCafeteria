@@ -10,6 +10,7 @@ import { ReportsComponent } from './pages/reports/reports.component';
 import { ClientComponent } from './pages/client/client.component';
 import { BaristaComponent } from './pages/barista/barista.component';
 import { AdminComponent } from './pages/admin/admin.component';
+import { ClientOrdersComponent } from './pages/client-orders/client-orders.component';
 
 const roleGuard = (roles: AuthRole[]): CanActivateFn => () => {
   const session = inject(AuthSessionService);
@@ -28,6 +29,11 @@ export const routes: Routes = [
   {
     path: 'cliente',
     component: ClientComponent,
+    canActivate: [roleGuard(['CLIENTE'])],
+  },
+  {
+    path: 'mis-pedidos',
+    component: ClientOrdersComponent,
     canActivate: [roleGuard(['CLIENTE'])],
   },
   {

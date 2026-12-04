@@ -1,7 +1,7 @@
 <main class="public-home">
   <header class="public-topbar">
     <a class="brand dark-brand" routerLink="/inicio" aria-label="Coffee Station inicio"><span>coffee</span><strong>station.</strong></a>
-    <nav aria-label="Navegación principal"><a href="#public-favorites">Nuestra carta</a><a href="#public-about">Nuestra esencia</a></nav>
+    <nav aria-label="Navegación principal"><a routerLink="/carta">Nuestra carta</a><a href="#public-about">Nuestra esencia</a></nav>
     <div class="public-account">
       <button mat-button (click)="login()">Iniciar sesión</button>
       <button mat-flat-button class="primary" (click)="login()">Crear cuenta</button>
@@ -12,22 +12,22 @@
       <span class="client-eyebrow">COFFEE STATION · CAFÉ DE ESPECIALIDAD</span>
       <h1>Cada mañana,<br><em>un buen comienzo.</em></h1>
       <p>Café preparado con cariño, ingredientes escogidos y pequeños momentos que hacen grande el día.</p>
-      <div class="public-hero-actions"><button mat-flat-button class="primary" (click)="login()">Descubrir la carta →</button><button mat-button (click)="login()">Ya tengo cuenta</button></div>
+      <div class="public-hero-actions"><button mat-flat-button class="primary" (click)="menu()">Descubrir la carta →</button><button mat-button (click)="login()">Ya tengo cuenta</button></div>
     </div>
     <div class="public-hero-art"><div class="public-cup-scene"><span>☕</span></div><span class="public-art-tag">RECIÉN PREPARADO · CON CALMA</span></div>
   </section>
   <section class="public-favorites" id="public-favorites">
-    <header class="public-section-heading"><div><span class="client-eyebrow">UN BUEN MOMENTO EMPIEZA AQUÍ</span><h2>Pequeños favoritos.<br>Grandes momentos.</h2></div><button mat-button class="client-see-menu" (click)="login()">Ver toda la carta →</button></header>
+    <header class="public-section-heading"><div><span class="client-eyebrow">UN BUEN MOMENTO EMPIEZA AQUÍ</span><h2>Pequeños favoritos.<br>Grandes momentos.</h2></div><button mat-button class="client-see-menu" (click)="menu()">Ver toda la carta →</button></header>
     @if (error()) { <p class="api-note" role="alert">{{ error() }}</p> }
     @if (loading()) {
       <div class="loading-state"><mat-spinner diameter="28"></mat-spinner><span>Preparando nuestra carta…</span></div>
     } @else if (products().length) {
       <div class="public-favorite-grid">
         @for (product of products(); track product.id) {
-          <article class="public-favorite-card"><div class="public-favorite-art"><span>☕</span></div><span>{{ product.category }}</span><h3>{{ product.name }}</h3><p>{{ product.description }}</p><footer><strong>{{ product.price.toFixed(2).replace('.', ',') }} €</strong><button mat-button (click)="login()">Descubrir →</button></footer></article>
+            <article class="public-favorite-card"><div class="public-favorite-art"><span>☕</span></div><span>{{ product.category }}</span><h3>{{ product.name }}</h3><p>{{ product.description }}</p><footer><strong>{{ product.price.toFixed(2).replace('.', ',') }} €</strong><button mat-button (click)="menu()">Ver en la carta →</button></footer></article>
         }
       </div>
-    } @else { <p class="client-empty-menu">Inicia sesión para consultar la carta y realizar pedidos.</p> }
+    } @else { <p class="client-empty-menu">Ahora mismo no hay productos destacados. Puedes consultar la carta completa en cualquier momento.</p> }
   </section>
   <section class="public-note" id="public-about"><span class="public-note-mark">✳</span><p>Hecho con calma. Servido con cariño.</p><span>Tu pausa favorita te espera.</span></section>
   <footer class="public-footer"><span class="brand dark-brand"><span>coffee</span><strong>station.</strong></span><span>Un café, un momento, un buen comienzo.</span></footer>

@@ -1,0 +1,19 @@
+<section class="workspace reports-workspace">
+  <header class="workspace-header"><div><h1>Una mirada a tu cafetería.</h1><p>Cierre diario con desglose fiscal</p></div><button mat-flat-button class="primary" (click)="showCoupon.set(true)">+ Crear cupón</button><button mat-button (click)="home()">Volver</button></header>
+  @if (error()) { <p class="api-note" role="alert">{{ error() }}</p>} @if (success()) { <p class="api-note" role="status">{{ success() }}</p>}
+  <div class="kpi-grid row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3">
+    <mat-card appearance="outlined" class="col"><span>VENTAS TOTALES</span><strong>{{ (sales()?.total ?? 0).toFixed(2).replace('.', ',') }} €</strong><small>{{ sales()?.numPedidos ?? 0 }} pedidos</small></mat-card>
+    <mat-card appearance="outlined" class="col"><span>BASE IMPONIBLE</span><strong>{{ (sales()?.base ?? 0).toFixed(2).replace('.', ',') }} €</strong></mat-card>
+    <mat-card appearance="outlined" class="col"><span>CUOTA IVA</span><strong>{{ (sales()?.iva ?? 0).toFixed(2).replace('.', ',') }} €</strong></mat-card>
+    <mat-card appearance="outlined" class="col"><span>FRANJA PICO</span><strong>No disponible</strong></mat-card>
+  </div>
+  <div class="report-grid row g-3"><mat-card appearance="outlined" class="ranking col-12"><header><h2>Ranking de productos</h2></header><table><thead><tr><th>#</th><th>Producto</th><th>Uds.</th></tr></thead><tbody>@for (item of ranking(); track item.nombre; let i = $index) { <tr><td>{{ i + 1 }}</td><td>{{ item.nombre }}</td><td>{{ item.totalVendido }}</td></tr> }</tbody></table></mat-card></div>
+</section>
+@if (showCoupon()) { <div class="modal-backdrop" (click)="showCoupon.set(false)"><mat-card appearance="outlined" class="modal coupon-modal" (click)="$event.stopPropagation()"><header><h2>Crear cupón</h2><button (click)="showCoupon.set(false)">Cerrar</button></header><div class="modal-body coupon-form">
+  <mat-form-field appearance="outline" class="w-100"><mat-label>Código</mat-label><input matInput [ngModel]="coupon().code" (ngModelChange)="coupon.update(v => ({...v, code: $event}))" /></mat-form-field>
+  <mat-form-field appearance="outline" class="w-100"><mat-label>Tipo</mat-label><mat-select [ngModel]="coupon().type" (ngModelChange)="coupon.update(v => ({...v, type: $event}))"><mat-option value="porcentaje">Porcentaje</mat-option><mat-option value="fijo">Importe fijo</mat-option></mat-select></mat-form-field>
+  <mat-form-field appearance="outline" class="w-100"><mat-label>Valor</mat-label><input matInput type="number" [ngModel]="coupon().value" (ngModelChange)="coupon.update(v => ({...v, value: $event}))" /></mat-form-field>
+  <mat-form-field appearance="outline" class="w-100"><mat-label>Usos máximos</mat-label><input matInput type="number" [ngModel]="coupon().maxUses" (ngModelChange)="coupon.update(v => ({...v, maxUses: $event}))" /></mat-form-field>
+  <mat-form-field appearance="outline" class="w-100"><mat-label>Pedido mínimo</mat-label><input matInput type="number" [ngModel]="coupon().minimum" (ngModelChange)="coupon.update(v => ({...v, minimum: $event}))" /></mat-form-field>
+  <mat-form-field appearance="outline" class="w-100"><mat-label>Email asignado (opcional)</mat-label><input matInput type="email" [ngModel]="coupon().email" (ngModelChange)="coupon.update(v => ({...v, email: $event}))" /></mat-form-field>
+</div><footer><button mat-button (click)="showCoupon.set(false)">Cancelar</button><button mat-flat-button class="primary" (click)="createCoupon()">Publicar cupón</button></footer></mat-card></div>}

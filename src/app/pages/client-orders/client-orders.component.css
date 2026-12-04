@@ -1,0 +1,66 @@
+:host { display: block; min-height: 100vh; color: #2e3934; }
+.client-orders-page { min-height: 100vh; padding: 0 clamp(1rem, 5vw, 4.5rem) 4rem; background: #f5f2e9; }
+.orders-topbar { min-height: 76px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; border-bottom: 1px solid #e4dfd2; }
+.orders-topbar .brand { display: flex; width: fit-content; flex-direction: column; padding: 0; border: 0; background: none; color: #29463f; font-family: inherit; font-size: 17px; line-height: .8; text-align: left; cursor: pointer; }
+.orders-topbar .brand strong { font-family: "DM Serif Display", Georgia, serif; font-size: 22px; font-weight: 400; }
+.orders-topbar nav, .orders-account { display: flex; align-items: center; gap: .5rem; }
+.orders-topbar nav { justify-content: center; }
+.orders-topbar nav .active { color: #29463f; font-weight: 700; }
+.orders-account { justify-content: flex-end; color: #58665c; font-size: .75rem; }
+.orders-intro { position: relative; max-width: 1050px; margin: 0 auto; padding: 4.5rem 1rem 3.2rem; animation: rise-in .65s both; }
+.back-link { display: block; margin: 0 0 2.2rem -1rem; color: #627568; }
+.orders-intro h1 { margin: .55rem 0 .7rem; color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: clamp(2.7rem, 6vw, 4.8rem); font-weight: 400; line-height: .98; letter-spacing: -.03em; }
+.orders-intro h1 em { color: #75846b; font-weight: 400; }
+.orders-intro > p { max-width: 440px; margin: 0; color: #748078; font-size: .9rem; line-height: 1.7; }
+.refresh-note { display: inline-flex; align-items: center; gap: .5rem; margin-top: 1.3rem; padding: .5rem .75rem; border: 1px solid #dfe5d9; border-radius: 999px; background: #edf1e8; color: #60725f; font-size: .7rem; }
+.refresh-note i { width: 7px; height: 7px; border-radius: 50%; background: #748b6e; animation: soft-pulse 1.8s infinite; }
+.orders-content { max-width: 1050px; margin: 0 auto; }
+.orders-section-heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.1rem; }
+.orders-section-heading h2 { margin: .35rem 0 0; color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: 2rem; font-weight: 400; }
+.order-count { padding: .45rem .7rem; border-radius: 999px; background: #e9eee3; color: #536a56; font-size: .72rem; }
+.orders-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.order-detail-card { min-width: 0; padding: 1.15rem 1.25rem 1rem; border: 1px solid #e5dfd3; border-radius: 16px; background: #fffdf8; box-shadow: 0 8px 26px #26392d0b; animation: rise-in .5s both; animation-delay: calc(var(--card-index, 0) * 70ms); transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+.order-detail-card:hover { transform: translateY(-4px); border-color: #cbd6c8; box-shadow: 0 14px 32px #26392d15; }
+.order-card-heading { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.order-kicker { color: #899187; font-size: .62rem; font-weight: 700; letter-spacing: .13em; }
+.order-card-heading h3 { margin: .15rem 0 0; color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: 1.45rem; font-weight: 400; }
+.order-state { padding: .4rem .65rem; border: 1px solid transparent; border-radius: 999px; font-size: .68rem; font-weight: 650; white-space: nowrap; }
+.state-pendiente { border-color: #ead9b4; background: #fbf3e2; color: #8a6930; }
+.state-en_preparacion { border-color: #c9d8e6; background: #eef4f8; color: #496c83; }
+.state-listo { border-color: #c8d9c5; background: #edf5eb; color: #4b714d; }
+.state-entregado { border-color: #d8ded5; background: #f2f4f0; color: #667466; }
+.state-cancelado { border-color: #e7c7c1; background: #fff1ee; color: #9a5147; }
+.order-meta { display: flex; justify-content: space-between; gap: 1rem; margin: .8rem 0 .5rem; color: #90968e; font-size: .68rem; }
+.order-details-toggle { display: flex; width: 100%; min-height: 42px; justify-content: space-between; align-items: center; margin: .6rem 0 0; padding: 0 .8rem; border: 1px solid #e3e8df; border-radius: 10px; background: #f7f8f2; color: #496052; font-size: .75rem; font-weight: 650; text-align: left; transition: background .2s ease, border-color .2s ease, transform .2s ease; }
+.order-details-toggle:hover { transform: translateY(-1px); border-color: #bfcebd; background: #edf2e9; }
+.order-details-toggle span { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: #e6ecdf; font-size: 1rem; }
+.order-details { margin-top: .75rem; animation: details-reveal .28s ease both; }
+.order-lines { border-top: 1px solid #f0ede5; }
+.order-line { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; align-items: baseline; gap: .4rem; padding: .7rem 0; border-bottom: 1px solid #f0ede5; font-size: .78rem; }
+.line-quantity { color: #778575; font-weight: 700; }
+.line-name { color: #4a574e; }
+.line-name small { display: block; margin-top: .15rem; color: #92988f; font-size: .65rem; }
+.line-price { color: #526357; font-weight: 600; white-space: nowrap; }
+.order-card-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: .9rem; color: #657269; font-size: .78rem; }
+.order-card-total strong { color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: 1.3rem; font-weight: 400; }
+.orders-loading { display: flex; align-items: center; justify-content: center; gap: .75rem; min-height: 180px; color: #778078; font-size: .82rem; }
+.orders-error { padding: .8rem 1rem; border: 1px solid #e7c7c1; border-radius: 12px; background: #fff5f2; color: #9a5147; font-size: .8rem; }
+.orders-empty { display: grid; justify-items: center; padding: 3rem 1rem; border: 1px dashed #d9d7cb; border-radius: 18px; background: #fbfaf5; text-align: center; animation: rise-in .5s both; }
+.empty-cup { display: grid; width: 64px; height: 64px; place-items: center; border-radius: 50%; background: #e9eee3; font-size: 2rem; animation: cup-float 3s ease-in-out infinite; }
+.orders-empty h3 { margin: 1rem 0 .25rem; color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: 1.6rem; font-weight: 400; }
+.orders-empty p { max-width: 370px; margin: 0 0 1.2rem; color: #7d867e; font-size: .8rem; line-height: 1.6; }
+.orders-empty .primary { min-height: 42px; padding: 0 1rem; border-radius: 10px; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes soft-pulse { 50% { opacity: .4; box-shadow: 0 0 0 5px #748b6e20; } }
+@keyframes cup-float { 50% { transform: translateY(-5px) rotate(-4deg); } }
+@keyframes details-reveal { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 760px) {
+  .orders-topbar { grid-template-columns: 1fr auto; padding: .6rem 0; }
+  .orders-topbar nav { grid-row: 2; grid-column: 1 / -1; justify-content: flex-start; }
+  .orders-account { font-size: .68rem; }
+  .orders-intro { padding: 2.5rem .25rem 2rem; }
+  .orders-list { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}

@@ -1,0 +1,68 @@
+<main class="client-orders-page">
+  <header class="orders-topbar">
+    <button class="brand dark-brand" type="button" aria-label="Volver al inicio" (click)="backToClient()"><span>coffee</span><strong>station.</strong></button>
+    <nav aria-label="Navegación de cliente">
+      <button mat-button (click)="backToClient()">Inicio</button>
+      <button mat-button (click)="menu()">La carta</button>
+      <button mat-button class="active">Mis pedidos</button>
+    </nav>
+    <div class="orders-account"><span>Hola, {{ session.name() }}</span><button mat-button (click)="logout()">Salir</button></div>
+  </header>
+
+  <section class="orders-intro">
+    <button mat-button class="back-link" (click)="backToClient()">← Volver a mi espacio</button>
+    <span class="client-eyebrow">COFFEE STATION · TU ACTIVIDAD</span>
+    <h1>Tu pausa,<br><em>pedido a pedido.</em></h1>
+    <p>Consulta el estado y el detalle de tus pedidos. La información se actualiza automáticamente.</p>
+    <span class="refresh-note"><i aria-hidden="true"></i> Actualización cada 15 segundos</span>
+  </section>
+
+  <section class="orders-content" aria-labelledby="orders-title">
+    <header class="orders-section-heading">
+      <div><span class="client-eyebrow">HISTORIAL PERSONAL</span><h2 id="orders-title">Mis pedidos</h2></div>
+      @if (!loading()) { <span class="order-count">{{ orders().length }} {{ orders().length === 1 ? 'pedido' : 'pedidos' }}</span> }
+    </header>
+
+    @if (error()) { <p class="orders-error" role="alert">{{ error() }}</p> }
+    @if (loading()) {
+      <div class="orders-loading"><mat-spinner diameter="32" /><span>Cargando tus pedidos…</span></div>
+    } @else if (orders().length) {
+      <div class="orders-list">
+        @for (order of orders(); track order.id; let index = $index) {
+          <article class="order-detail-card" [style.--card-index]="index">
+            <header class="order-card-heading">
+              <div><span class="order-kicker">PEDIDO</span><h3>Turno #{{ order.numeroTurno }}</h3></div>
+              <span [class]="'order-state ' + stateClass(order.estado)">{{ stateLabel(order.estado) }}</span>
+            </header>
+            <div class="order-meta"><span>Pedido #{{ order.id }}</span><time [attr.datetime]="order.fecha">{{ order.fecha | date:'medium' }}</time></div>
+            <button mat-stroked-button class="order-details-toggle" [attr.aria-expanded]="isExpanded(order.id)" [attr.aria-controls]="'order-details-' + order.id" (click)="toggleDetails(order.id)">
+              {{ isExpanded(order.id) ? 'Ocultar detalles' : 'Ver detalles del pedido' }}
+              <span aria-hidden="true">{{ isExpanded(order.id) ? '−' : '+' }}</span>
+            </button>
+            @if (isExpanded(order.id)) {
+              <div class="order-details" [id]="'order-details-' + order.id">
+                <div class="order-lines">
+                  @for (line of order.lineas; track $index) {
+                    <div class="order-line">
+                      <span class="line-quantity">{{ line.cantidad }}×</span>
+                      <span class="line-name">{{ line.productoNombre }}<small>{{ line.precioUnitario.toFixed(2).replace('.', ',') }} € / unidad</small></span>
+                      <span class="line-price">{{ line.subtotal.toFixed(2).replace('.', ',') }} €</span>
+                    </div>
+                  }
+                </div>
+                <footer class="order-card-total"><span>Subtotal de productos</span><strong>{{ total(order).toFixed(2).replace('.', ',') }} €</strong></footer>
+              </div>
+            }
+          </article>
+        }
+      </div>
+    } @else {
+      <article class="orders-empty">
+        <span class="empty-cup" aria-hidden="true">☕</span>
+        <h3>Aún no hay pedidos</h3>
+        <p>Cuando hagas tu primer pedido, encontrarás aquí su estado y todos sus detalles.</p>
+        <button mat-flat-button class="primary" (click)="menu()">Explorar la carta →</button>
+      </article>
+    }
+  </section>
+</main>

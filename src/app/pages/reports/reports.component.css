@@ -1,0 +1,7 @@
+:host { display: block; min-width: 0; }
+.reports-workspace { min-height: 100vh; border-left: 1px solid var(--line); border-radius: 13px; }
+.kpi-grid mat-card { display: flex; flex-direction: column; gap: .4rem; padding: 1rem; }
+.ranking { overflow-x: auto; }
+.ranking table { width: 100%; border-collapse: collapse; }
+.ranking th, .ranking td { padding: .65rem; border-bottom: 1px solid var(--line); text-align: left; }
+.coupon-form { display: grid; gap: .5rem; }

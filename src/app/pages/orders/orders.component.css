@@ -1,0 +1,10 @@
+:host { display: block; min-width: 0; }
+.workspace { min-height: 100vh; border-left: 1px solid var(--line); border-radius: 13px; }
+.order-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.order-card header { display: flex; justify-content: space-between; gap: .5rem; }
+.order-card header span { color: #78817b; font-size: .75rem; }
+.modal { max-width: 36rem; }
+@media (max-width: 640px) {
+  .orders-header { align-items: flex-start; flex-wrap: wrap; }
+  .segmented { max-width: 100%; overflow-x: auto; }
+}
