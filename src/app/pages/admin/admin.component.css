@@ -1,4 +1,14 @@
 :host { display: block; }
 .admin-home { min-height: 100vh; }
 .role-home-header { align-items: center; }
+.role-home-header > div:first-child > p { margin: 0; color: #77827a; font-size: .78rem; }
+.admin-header-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.admin-home .role-home-kpis article small { max-width: 100%; }
+.admin-shortcuts { display: flex; flex-direction: column; gap: .45rem; }
+.admin-shortcuts .client-eyebrow { margin-bottom: .15rem; }
+.admin-shortcuts .logout-link { align-self: flex-start; margin-top: .15rem; color: #718078; }
+@media (max-width: 640px) {
+  .admin-header-actions { width: 100%; }
+  .admin-header-actions button { flex: 1 1 140px; }
+}
 .admin-shortcuts { min-width: 14rem; }

@@ -118,6 +118,28 @@ app-root .mat-mdc-select-value { font-size: .88rem; }
 app-root .mat-mdc-form-field input::placeholder,
 app-root .mat-mdc-form-field textarea::placeholder { color: #929b92; opacity: 1; }
 
+app-root .product-form-select-panel.mat-mdc-select-panel {
+  max-height: 260px;
+  margin-top: 6px;
+  padding: 5px;
+  overflow-y: auto;
+  border: 1px solid #e5dfd2;
+  border-radius: 12px;
+  background: #fffdf8;
+  box-shadow: 0 12px 28px #20333020, 0 3px 8px #20333010;
+}
+
+app-root .product-form-select-panel .mat-mdc-option {
+  min-height: 42px;
+  margin: 2px 0;
+  border-radius: 8px;
+}
+
+app-root .product-form-select-panel .mat-mdc-option:hover:not(.mdc-list-item--disabled),
+app-root .product-form-select-panel .mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) {
+  background: #edf0e7;
+}
+
 app-root .auth-tabs button,
 app-root .category-tabs button,
 app-root .segmented button { min-height: 40px; }
@@ -225,8 +247,49 @@ app-root .admin-ranking-row strong { overflow: hidden; color: #45554a; font-size
 app-root .admin-ranking-row small { color: #8b938b; font-size: 9px; }
 app-root .admin-shortcuts { display: flex; flex-direction: column; align-items: stretch; gap: 9px; background: #f3f2e9; }
 app-root .admin-shortcuts h2 { margin: 0 0 7px; }
-app-root .admin-shortcuts button { display: flex; justify-content: space-between; min-height: 38px; font-size: 10px; }
-app-root .admin-shortcuts button span { margin-left: auto; }
+app-root .admin-shortcuts button.quick-action {
+  display: flex;
+  width: 100%;
+  min-height: 42px;
+  justify-content: flex-start;
+  padding: 0 12px;
+  border-color: #d9d5c8;
+  border-radius: 8px;
+  background: #fffdf8;
+  color: #42584d;
+  font-size: 11px;
+  text-align: left;
+  transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+}
+app-root .admin-shortcuts button.quick-action .mdc-button__label {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+app-root .admin-shortcuts button.quick-action .quick-action-arrow {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  place-items: center;
+  margin: 0;
+  border: 1px solid #e8e4d8;
+  border-radius: 50%;
+  color: #6d7d70;
+  font-size: 12px;
+  transition: background-color .18s ease, transform .18s ease;
+}
+app-root .admin-shortcuts button.quick-action:hover {
+  transform: translateY(-1px);
+  border-color: #b8c5b7;
+  background: #f8f7f1;
+}
+app-root .admin-shortcuts button.quick-action:hover .quick-action-arrow {
+  transform: translate(1px, -1px);
+  background: #e9eee3;
+}
 app-root .role-home-empty { margin: 0; padding: 14px 0; color: #838b83; font-size: 11px; line-height: 1.6; }
 app-root .barista-home { background: #fbfaf6; }
 app-root .barista-home .role-home-header { padding: 20px 24px; border-radius: 12px; background: #e9eee3; }

@@ -3,6 +3,10 @@
 .pos-main { min-width: 0; }
 .filters { display: grid; gap: 1rem; margin: .25rem 0 1.15rem; }
 .category-tabs { display: flex; flex-wrap: wrap; gap: .45rem; }
+.category-availability { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; padding: .7rem .85rem; border: 1px solid #e8e2d5; border-radius: 12px; background: #fbf9f3; }
+.category-availability > strong { color: #647166; font-size: .68rem; font-weight: 650; }
+.category-availability > div { display: flex; flex: 1; flex-wrap: wrap; gap: .35rem; }
+.category-availability button { min-height: 30px; padding: 0 .65rem; border-color: #e3dccd; border-radius: 999px; background: #fffefa; color: #68776d; font-size: .65rem; }
 .category-tabs button {
   min-height: 36px;
   padding: 0 15px;
@@ -86,6 +90,7 @@
 .coupon-icon { width: 31px; height: 31px; flex-basis: 31px; border-radius: 9px; background: #eee8d8; font-size: 1rem; }
 .coupon-line { grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .4rem; margin-top: .45rem; }
 .coupon-line mat-form-field { min-width: 0; width: 100%; }
+.coupon-line ::ng-deep .mat-mdc-form-field-subscript-wrapper { display: none; }
 .coupon-line ::ng-deep .mat-mdc-text-field-wrapper { border-radius: 10px; background: #fffefa; }
 .coupon-line .primary { min-height: 48px; margin-top: .1rem; padding: 0 .85rem; border-radius: 10px; font-size: .75rem; }
 .coupon-feedback { margin: 0 0 .25rem; padding: .5rem .6rem; }
@@ -94,43 +99,53 @@
 .cart-totals div { min-height: 26px; height: auto; font-size: .78rem; }
 .cart-totals .grand-total { min-height: 40px; margin-top: .35rem; padding-top: .65rem; font-size: 1rem; }
 .confirm { min-height: 44px; margin-top: .7rem; border-radius: 11px; }
-.product-card { gap: .35rem; border-color: #e7e1d4; border-radius: 14px; background: #fffefa; box-shadow: 0 5px 18px #2b40330a; }
+.product-card { gap: .35rem; min-height: 205px; padding: 18px; border: 1px solid #ded8c8; border-radius: 7px; background: linear-gradient(145deg, #fffefa 0%, #fbf8ef 100%); box-shadow: 0 7px 20px #2b40330d; }
 .product-card { animation: menu-card-enter .45s both; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
 .product-card:nth-child(3n + 2) { animation-delay: 50ms; }
 .product-card:nth-child(3n) { animation-delay: 100ms; }
-.product-card:hover { transform: translateY(-4px); border-color: #cbd6c8; box-shadow: 0 12px 26px #2b403317; }
+.product-card:hover { transform: translateY(-3px); border-color: #c1b99f; box-shadow: 0 12px 28px #2b403318; }
+.product-card .product-title { align-items: center; padding-bottom: 10px; border-bottom: 1px solid #eee8da; }
+.product-card .product-title strong { color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: 1.02rem; font-weight: 400; line-height: 1.25; letter-spacing: -.01em; }
+.product-card .product-title span { border-color: #e1dccd; border-radius: 3px; background: #f4f0e4; color: #758077; font-size: .58rem; letter-spacing: .02em; }
+.product-card p:not(.allergens) { color: #777d76; font-size: .73rem; line-height: 1.5; }
+.product-card .allergens { color: #8a8e86; font-size: .68rem; }
 .product-card > button { align-self: flex-start; }
+.product-card .product-detail { min-height: 34px; margin: 2px 0 4px; padding: 0 2px; color: #52675d; font-family: "DM Serif Display", Georgia, serif; font-size: .78rem; letter-spacing: .01em; }
+.product-card .product-detail span { margin-left: 3px; transition: transform .18s ease; }
+.product-card .product-detail:hover span { transform: translateX(3px); }
+.product-card footer { align-items: center; padding-top: 10px; border-top: 1px solid #eee8da; }
+.product-card footer b { color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: 1.22rem; font-weight: 400; letter-spacing: .01em; }
 .product-card footer .add-product {
   display: inline-flex;
   width: auto;
-  min-width: 106px;
-  height: 42px;
-  min-height: 42px;
+  min-width: 108px;
+  height: 40px;
+  min-height: 40px;
   align-items: center;
   justify-content: center;
-  gap: .45rem;
-  padding: 0 15px;
+  gap: .5rem;
+  padding: 0 14px;
   border: 1px solid #29463f;
   border-radius: 999px;
   background: #29463f;
-  box-shadow: 0 4px 10px #29463f20;
+  box-shadow: 0 4px 12px #29463f24;
   color: #fffdf8;
-  font-size: .78rem;
+  font-size: .72rem;
   font-weight: 650;
+  letter-spacing: .025em;
   line-height: 1;
   white-space: nowrap;
   transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
 }
 .product-card footer .add-product .add-product-icon {
-  display: grid;
   width: 21px;
   height: 21px;
   flex: 0 0 21px;
-  place-items: center;
-  border: 1px solid #ffffff70;
-  border-radius: 50%;
-  font-size: .9rem;
-  line-height: 1;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .product-card footer .add-product:not(:disabled):hover {
   transform: translateY(-2px);
@@ -139,6 +154,12 @@
 }
 .product-card footer .add-product:focus-visible { outline: 3px solid #b8c8ad; outline-offset: 3px; }
 .filter-panel { animation: menu-card-enter .45s both; }
+.product-modal { display: flex; width: min(440px, calc(100vw - 24px)); min-height: 0; max-height: min(680px, calc(100dvh - 24px)); flex-direction: column; }
+.product-modal header { flex: 0 0 58px; height: 58px; }
+.product-modal .modal-body { display: grid; gap: .15rem; min-height: 0; overflow-y: auto; padding: 14px 20px; }
+.product-modal footer { flex: 0 0 64px; height: 64px; }
+.product-modal .mat-mdc-form-field-subscript-wrapper { min-height: 18px; }
+.product-modal .inline-feedback { margin: 0 0 .25rem; }
 .detail-modal { max-width: 34rem; }
 .detail-modal .modal-body p { line-height: 1.6; }
 @media (max-width: 1200px) {
@@ -154,6 +175,8 @@
   .category-tabs { flex-wrap: nowrap; overflow-x: auto; padding: .1rem 0 .35rem; }
   .category-tabs button { flex: 0 0 auto; }
   .coupon-line { grid-template-columns: minmax(0, 1fr) auto; }
+  .product-modal { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); }
+  .product-modal .modal-body { padding: 12px 15px; }
 }
 @keyframes menu-card-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) {

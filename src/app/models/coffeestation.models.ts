@@ -24,6 +24,11 @@ export interface ApiCategory {
   productosActivos: number;
 }
 
+export interface ApiAllergen {
+  id: number;
+  nombre: string;
+}
+
 export interface ApiOrderLine {
   productoId: number;
   productoNombre: string;
@@ -39,6 +44,11 @@ export interface ApiOrder {
   estado: string;
   clienteId: number | null;
   lineas: ApiOrderLine[];
+  subtotal?: number;
+  descuento?: number;
+  total?: number;
+  baseImponible?: number;
+  iva?: number;
 }
 
 export interface ApiCouponValidation {

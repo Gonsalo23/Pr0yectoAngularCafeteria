@@ -3,8 +3,28 @@
 .order-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
 .order-card header { display: flex; justify-content: space-between; gap: .5rem; }
 .order-card header span { color: #78817b; font-size: .75rem; }
+.orders-header { align-items: center; }
+.orders-header > div:first-child h1 { margin-bottom: .25rem; }
+.orders-header > div:first-child p { margin: 0; color: #77827a; font-size: .78rem; }
+.orders-header-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.orders-tabs { display: flex; flex-wrap: wrap; gap: .45rem; margin: .5rem 0 1rem; }
+.orders-tabs button { display: inline-flex; min-height: 38px; align-items: center; gap: .5rem; border-radius: 999px; }
+.orders-tabs button.active { border-color: #29463f; background: #e9eee3; color: #29463f; }
+.orders-tabs button span { display: grid; min-width: 20px; height: 20px; place-items: center; border-radius: 50%; background: #f0ede5; font-size: .68rem; }
+.order-column h2 { display: flex; align-items: center; justify-content: space-between; margin: 0 0 .7rem; color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: 1.15rem; font-weight: 400; }
+.order-column h2 span { color: #78817b; font-family: inherit; font-size: .8rem; }
+.order-card { margin-bottom: .7rem; border-color: #e7e1d4; border-radius: 12px; background: #fffdf8; }
+.order-card > header { align-items: center; padding-bottom: .5rem; border-bottom: 1px solid #f0ede5; }
+.order-card p { color: #606b63; font-size: .82rem; }
+.order-total, .order-discount { display: flex; justify-content: space-between; gap: .7rem; margin-top: .55rem; font-size: .82rem; }
+.order-total b { color: #29463f; }
+.order-discount { color: #637d60; font-size: .75rem; }
+.orders-empty { margin: 0; padding: 1rem; border: 1px dashed #ded9cc; border-radius: 10px; color: #838b82; font-size: .8rem; }
 .modal { max-width: 36rem; }
 @media (max-width: 640px) {
   .orders-header { align-items: flex-start; flex-wrap: wrap; }
-  .segmented { max-width: 100%; overflow-x: auto; }
+  .orders-header-actions { width: 100%; }
+  .orders-header-actions button { flex: 1 1 120px; }
+  .orders-tabs { flex-wrap: nowrap; overflow-x: auto; }
+  .orders-tabs button { flex: 0 0 auto; }
 }

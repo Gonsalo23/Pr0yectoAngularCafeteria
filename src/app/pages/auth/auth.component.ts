@@ -38,7 +38,7 @@ export class AuthComponent {
     try {
       const response = await this.api.login(this.email().trim(), this.password());
       const role = this.parseRole(response.rol);
-      this.session.start({ token: response.token, name: response.nombre, role, expiresInSeconds: response.expiraEnSegundos });
+      this.session.start({ token: response.token, name: response.nombre, email: this.email().trim(), role, expiresInSeconds: response.expiraEnSegundos });
       const route = role === 'CLIENTE' ? '/cliente' : role === 'BARISTA' ? '/barista' : '/administracion';
       await this.router.navigateByUrl(route);
     } catch (error) {

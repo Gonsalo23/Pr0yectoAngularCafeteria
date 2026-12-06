@@ -15,6 +15,10 @@
     "target": "http://localhost:8081",
     "secure": false
   },
+  "/alergenos": {
+    "target": "http://localhost:8081",
+    "secure": false
+  },
   "/api/v1/categorias": {
     "target": "http://localhost:8081",
     "secure": false

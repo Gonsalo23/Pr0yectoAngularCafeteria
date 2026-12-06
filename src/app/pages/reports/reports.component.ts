@@ -9,6 +9,10 @@ import { MatSelectModule } from '@angular/material/select';
 import { CafeteriaApiService, CreateCoupon } from '../../cafeteria-api.service';
 import { ApiDailySales, ApiProductRanking } from '../../models/coffeestation.models';
 
+function localDateValue(date = new Date()): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 @Component({
   selector: 'app-reports',
   imports: [FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule],
@@ -23,32 +27,78 @@ export class ReportsComponent implements OnInit {
   readonly showCoupon = signal(false);
   readonly error = signal('');
   readonly success = signal('');
-  readonly coupon = signal({ code: '', type: 'porcentaje' as 'porcentaje' | 'fijo', value: '', maxUses: '', minimum: '0', start: new Date().toISOString().slice(0, 10), end: new Date().toISOString().slice(0, 10), email: '' });
+  readonly loading = signal(false);
+  readonly reportDate = signal(localDateValue());
+  readonly rankingStart = signal(localDateValue());
+  readonly rankingEnd = signal(localDateValue());
+  readonly coupon = signal({ code: '', type: 'porcentaje' as 'porcentaje' | 'fijo', value: '', maxUses: '', minimum: '0', start: localDateValue(), end: localDateValue(), email: '' });
 
   ngOnInit() { void this.load(); }
 
   async load() {
-    const today = new Date();
-    const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    this.error.set('');
+    this.success.set('');
+    if (!this.reportDate() || !this.rankingStart() || !this.rankingEnd()) {
+      this.error.set('Selecciona la fecha de ventas y el periodo del ranking.');
+      return;
+    }
+    if (this.rankingStart() > this.rankingEnd()) {
+      this.error.set('La fecha inicial del ranking no puede ser posterior a la fecha final.');
+      return;
+    }
+    this.loading.set(true);
     try {
-      const [sales, ranking] = await Promise.all([this.api.dailySales(date), this.api.productRanking(date, date)]);
+      const [sales, ranking] = await Promise.all([
+        this.api.dailySales(this.reportDate()),
+        this.api.productRanking(this.rankingStart(), this.rankingEnd()),
+      ]);
       this.sales.set(sales); this.ranking.set(ranking);
     } catch (error) { this.error.set(error instanceof Error ? error.message : 'No se pudieron cargar los informes.'); }
+    finally { this.loading.set(false); }
   }
 
   async createCoupon() {
+    this.error.set('');
+    this.success.set('');
     const value = Number(String(this.coupon().value).replace(',', '.'));
     const maxUses = Number(this.coupon().maxUses);
     const minimum = Number(String(this.coupon().minimum).replace(',', '.'));
-    if (!this.coupon().code.trim() || !Number.isFinite(value) || value <= 0 || !Number.isInteger(maxUses) || maxUses <= 0) { this.error.set('Completa código, valor y usos máximos.'); return; }
+    const coupon = this.coupon();
+    if (!coupon.code.trim() || !Number.isFinite(value) || value <= 0 || !Number.isInteger(maxUses) || maxUses <= 0) {
+      this.error.set('Completa un código, un valor positivo y un número entero de usos máximos.');
+      return;
+    }
+    if (coupon.type === 'porcentaje' && value > 100) {
+      this.error.set('El descuento porcentual no puede superar el 100 %.');
+      return;
+    }
+    if (!Number.isFinite(minimum) || minimum < 0 || !coupon.start || !coupon.end || coupon.start > coupon.end) {
+      this.error.set('Revisa el importe mínimo y las fechas de vigencia.');
+      return;
+    }
+    if (coupon.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(coupon.email.trim())) {
+      this.error.set('Introduce un email válido para el cupón personal.');
+      return;
+    }
     const payload: CreateCoupon = {
-      codigo: this.coupon().code.trim().toUpperCase(), tipo: this.coupon().type, valor: value,
-      fechaInicio: `${this.coupon().start}T00:00:00`, fechaFin: `${this.coupon().end}T23:59:59`,
+      codigo: coupon.code.trim().toUpperCase(), tipo: coupon.type, valor: value,
+      fechaInicio: `${coupon.start}T00:00:00`, fechaFin: `${coupon.end}T23:59:59`,
       maxUsos: maxUses, importeMinimo: Number.isFinite(minimum) ? minimum : 0,
-      ...(this.coupon().email.trim() ? { emailCliente: this.coupon().email.trim() } : {}),
+      ...(coupon.email.trim() ? { emailCliente: coupon.email.trim() } : {}),
     };
-    try { await this.api.createCoupon(payload); this.showCoupon.set(false); this.success.set(`Cupón ${payload.codigo} creado.`); }
+    try {
+      await this.api.createCoupon(payload);
+      this.showCoupon.set(false);
+      this.coupon.set({ code: '', type: 'porcentaje', value: '', maxUses: '', minimum: '0', start: localDateValue(), end: localDateValue(), email: '' });
+      this.success.set(`Cupón ${payload.codigo} creado correctamente.`);
+    }
     catch (error) { this.error.set(error instanceof Error ? error.message : 'No se pudo crear el cupón.'); }
+  }
+
+  openCoupon() {
+    this.error.set('');
+    this.success.set('');
+    this.showCoupon.set(true);
   }
 
   home() { void this.router.navigateByUrl('/administracion'); }

@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
 import {
+  ApiAllergen,
   ApiCategory,
   ApiCoupon,
   ApiCouponValidation,
@@ -19,6 +20,7 @@ import {
 } from './models/coffeestation.models';
 
 export type {
+  ApiAllergen,
   ApiCategory,
   ApiCoupon,
   ApiCouponValidation,
@@ -81,6 +83,10 @@ export class CafeteriaApiService {
 
   listCategories(): Promise<ApiCategory[]> {
     return firstValueFrom(this.http.get<ApiCategory[]>('/categorias'));
+  }
+
+  listAllergens(): Promise<ApiAllergen[]> {
+    return firstValueFrom(this.http.get<ApiAllergen[]>('/alergenos'));
   }
 
   listOrders$(): Observable<ApiPage<ApiOrder>> {

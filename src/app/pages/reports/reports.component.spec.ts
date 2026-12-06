@@ -15,4 +15,23 @@ describe('ReportsComponent', () => {
     const fixture = TestBed.createComponent(ReportsComponent);
     expect(fixture.componentInstance).toBeTruthy();
   });
+
+  it('rejects percentage coupons above 100%', async () => {
+    const component = TestBed.createComponent(ReportsComponent).componentInstance;
+    component.coupon.update((coupon) => ({ ...coupon, code: 'SAVE', value: '101', maxUses: '5' }));
+
+    await component.createCoupon();
+
+    expect(component.error()).toContain('no puede superar el 100 %');
+  });
+
+  it('does not request a ranking with a reversed date range', async () => {
+    const component = TestBed.createComponent(ReportsComponent).componentInstance;
+    component.rankingStart.set('2026-12-07');
+    component.rankingEnd.set('2026-12-06');
+
+    await component.load();
+
+    expect(component.error()).toContain('no puede ser posterior');
+  });
 });

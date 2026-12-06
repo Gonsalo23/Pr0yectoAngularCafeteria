@@ -5,6 +5,7 @@ export type AuthRole = 'ADMIN' | 'BARISTA' | 'CLIENTE';
 interface StoredSession {
   token: string;
   name: string;
+  email?: string;
   role: AuthRole;
   expiresAt: number | null;
 }
@@ -12,6 +13,7 @@ interface StoredSession {
 export interface AuthSession {
   token: string;
   name: string;
+  email?: string;
   role: AuthRole;
   expiresInSeconds: number;
 }
@@ -24,6 +26,7 @@ export class AuthSessionService {
 
   readonly token = signal(this.stored?.token ?? '');
   readonly name = signal(this.stored?.name ?? '');
+  readonly email = signal(this.stored?.email ?? '');
   readonly role = signal<AuthRole | null>(this.stored?.role ?? null);
   private readonly expiresAt = signal(this.stored?.expiresAt ?? null);
 
@@ -44,12 +47,14 @@ export class AuthSessionService {
     const stored: StoredSession = {
       token: session.token,
       name: session.name,
+      email: session.email?.trim().toLowerCase() ?? '',
       role: session.role,
       expiresAt: Date.now() + session.expiresInSeconds * 1000,
     };
     this.browserStorage?.setItem(this.storageKey, JSON.stringify(stored));
     this.token.set(session.token);
     this.name.set(session.name);
+    this.email.set(stored.email ?? '');
     this.role.set(session.role);
     this.expiresAt.set(stored.expiresAt);
   }
@@ -58,6 +63,7 @@ export class AuthSessionService {
     this.browserStorage?.removeItem(this.storageKey);
     this.token.set('');
     this.name.set('');
+    this.email.set('');
     this.role.set(null);
     this.expiresAt.set(null);
   }
@@ -76,6 +82,7 @@ export class AuthSessionService {
         && session.token.length > 0
         && 'name' in session
         && typeof session.name === 'string'
+        && (!('email' in session) || typeof session.email === 'string')
         && 'role' in session
         && (session.role === 'ADMIN' || session.role === 'BARISTA' || session.role === 'CLIENTE')
         && 'expiresAt' in session
@@ -85,6 +92,7 @@ export class AuthSessionService {
         return {
           token: session.token,
           name: session.name,
+          email: 'email' in session && typeof session.email === 'string' ? session.email : '',
           role: session.role,
           expiresAt: session.expiresAt,
         };

@@ -74,6 +74,15 @@ describe('CafeteriaApiService', () => {
     await update;
   });
 
+  it('loads allergens for product editing', async () => {
+    const allergens = api.listAllergens();
+    const request = http.expectOne('/alergenos');
+    expect(request.request.method).toBe('GET');
+    request.flush([{ id: 1, nombre: 'Gluten' }, { id: 2, nombre: 'Leche' }]);
+
+    expect(await allergens).toEqual([{ id: 1, nombre: 'Gluten' }, { id: 2, nombre: 'Leche' }]);
+  });
+
   it('sends the stored JWT as a bearer token to protected API calls', async () => {
     session.start({
       token: 'jwt-token',
@@ -205,6 +214,21 @@ describe('CafeteriaApiService', () => {
       totalConDescuento: 9,
       mensaje: 'Cupón aplicado',
     });
+    expect((await validation).valido).toBe(true);
+  });
+
+  it('omits the optional customer email when it is unavailable', async () => {
+    const validation = api.validateCoupon('CAFE10', 10);
+    const request = http.expectOne('/cupones/validar');
+    expect(request.request.body).toEqual({ codigo: 'CAFE10', subtotal: 10 });
+    request.flush({
+      codigo: 'CAFE10',
+      valido: true,
+      descuentoAplicado: 1,
+      totalConDescuento: 9,
+      mensaje: 'Cupón aplicado',
+    });
+
     expect((await validation).valido).toBe(true);
   });
 

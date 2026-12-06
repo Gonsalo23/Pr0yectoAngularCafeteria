@@ -1,7 +1,25 @@
 :host { display: block; min-width: 0; }
 .reports-workspace { min-height: 100vh; border-left: 1px solid var(--line); border-radius: 13px; }
 .kpi-grid mat-card { display: flex; flex-direction: column; gap: .4rem; padding: 1rem; }
+.kpi-grid strong.report-price { color: #1d2923; font-family: "Inter", "Helvetica Neue", Arial, sans-serif; font-size: 20px; font-style: normal; font-variant-numeric: lining-nums tabular-nums; font-weight: 600; letter-spacing: 0; }
+.report-filters { display: grid; grid-template-columns: minmax(180px, .75fr) minmax(280px, 1.5fr) auto; align-items: end; gap: .8rem; margin: 0 0 1rem; padding: 1rem; border: 1px solid #e7e1d4; border-radius: 12px; background: #fffdf8; }
+.report-filters > div > strong { display: block; margin-bottom: .45rem; color: #53645a; font-size: .75rem; }
+.report-filters mat-form-field { width: 100%; }
+.report-date-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+.report-filters > .primary { min-height: 48px; margin-bottom: 1.25rem; padding: 0 1rem; }
 .ranking { overflow-x: auto; }
+.ranking header { display: flex; align-items: center; justify-content: space-between; margin-bottom: .8rem; }
+.ranking h2 { margin: .2rem 0 0; color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-weight: 400; }
 .ranking table { width: 100%; border-collapse: collapse; }
 .ranking th, .ranking td { padding: .65rem; border-bottom: 1px solid var(--line); text-align: left; }
+.report-empty { margin: 0; padding: 1.25rem .25rem; color: #838b83; font-size: .85rem; }
 .coupon-form { display: grid; gap: .5rem; }
+.coupon-form .inline-feedback { margin: 0; }
+.coupon-modal { display: flex; min-height: 0; max-height: min(90vh, 850px); flex-direction: column; overflow: hidden; }
+.coupon-modal .modal-body { min-height: 0; overflow-y: auto; }
+.coupon-modal footer { flex: 0 0 auto; }
+.coupon-form { min-height: 0; }
+@media (max-width: 760px) {
+  .report-filters { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+  .report-filters > .primary { margin: 0; }
+}

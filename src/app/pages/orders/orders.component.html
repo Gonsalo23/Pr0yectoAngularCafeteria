@@ -1,15 +1,21 @@
-<section class="workspace">
-  <header class="workspace-header orders-header"><div><h1>La barra, en orden.</h1><p>Control de estados y turnos diarios</p></div><div class="segmented">
-    <button mat-stroked-button [class.active]="tab() === 'active'" (click)="tab.set('active')">Activos</button><button mat-stroked-button [class.active]="tab() === 'history'" (click)="tab.set('history')">Entregados</button><button mat-stroked-button [class.active]="tab() === 'cancelled'" (click)="tab.set('cancelled')">Cancelados</button>
-  </div><button mat-button (click)="menu()">Ir a carta</button></header>
+<section class="workspace orders-workspace">
+  <header class="workspace-header orders-header"><div><span class="client-eyebrow">{{ session.role() === 'ADMIN' ? 'ADMINISTRACIÓN · COFFEE STATION' : 'BARISTA · SALA DE OPERACIONES' }}</span><h1>Gestión de pedidos</h1><p>Revisa turnos y actualiza cada pedido según su estado.</p></div><div class="orders-header-actions"><button mat-stroked-button (click)="load()" [disabled]="loading()">Actualizar</button><button mat-button (click)="home()">{{ session.role() === 'ADMIN' ? 'Panel de administración' : 'Operaciones' }}</button><button mat-button (click)="menu()">Ir a carta</button></div></header>
   @if (error()) { <p class="api-note" role="alert">{{ error() }}</p>} @if (success()) { <p class="api-note" role="status">{{ success() }}</p>}
+  <div class="orders-tabs" aria-label="Filtrar pedidos">
+    <button mat-stroked-button [class.active]="tab() === 'active'" (click)="tab.set('active')">Activos <span>{{ orders().filter(o => ['pendiente', 'en_preparacion', 'listo'].includes(o.estado)).length }}</span></button>
+    <button mat-stroked-button [class.active]="tab() === 'history'" (click)="tab.set('history')">Entregados <span>{{ orders().filter(o => o.estado === 'entregado').length }}</span></button>
+    <button mat-stroked-button [class.active]="tab() === 'cancelled'" (click)="tab.set('cancelled')">Cancelados <span>{{ orders().filter(o => o.estado === 'cancelado').length }}</span></button>
+  </div>
   <div class="orders-board row g-3">
     @for (column of columns; track column) {
       <section class="order-column col-12 col-md-6 col-xl-4"><h2>{{ label(column) }} <span>{{ orders().filter(o => o.estado === column).length }}</span></h2>
+        @if (loading() && !orders().length) { <p class="orders-empty">Cargando pedidos…</p> }
+        @else if (!orders().some(o => o.estado === column)) { <p class="orders-empty">No hay pedidos {{ label(column).toLowerCase() }}.</p> }
         @for (order of orders(); track order.id) { @if (order.estado === column) {
           <mat-card appearance="outlined" class="order-card"><header><strong>Turno #{{ order.numeroTurno }}</strong><span>{{ order.fecha }}</span></header>
             @for (line of order.lineas; track $index) { <p>{{ line.cantidad }} × {{ line.productoNombre }}</p>}
-            <div class="order-total"><span>Total</span><b>{{ order.lineas.reduce((sum, l) => sum + l.subtotal, 0).toFixed(2).replace('.', ',') }} €</b></div>
+            <div class="order-total"><span>{{ order.total === undefined ? 'Importe líneas' : 'Total cobrado' }}</span><b>{{ orderTotal(order).toFixed(2).replace('.', ',') }} €</b></div>
+            @if (order.descuento !== undefined && order.descuento > 0) { <div class="order-discount"><span>Descuento aplicado</span><b>-{{ order.descuento.toFixed(2).replace('.', ',') }} €</b></div> }
             <div class="order-actions"><button mat-button (click)="loadDetail(order)">Ver detalle</button>
               @if (order.estado === 'pendiente') { <button mat-stroked-button (click)="changeState(order, 'cancelado')">Cancelar</button><button mat-flat-button class="primary" (click)="changeState(order, 'en_preparacion')">Preparar</button>}
               @else if (order.estado === 'en_preparacion') { <button mat-flat-button class="primary" (click)="changeState(order, 'listo')">Marcar listo</button>}

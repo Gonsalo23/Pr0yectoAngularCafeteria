@@ -1,7 +1,16 @@
 <main class="role-home admin-home">
-  <header class="role-home-header"><div><span class="client-eyebrow">ADMINISTRACIÓN · COFFEE STATION</span><h1>Resumen del día</h1></div><button mat-flat-button class="primary" (click)="reports()">Ver informes →</button></header>
+  <header class="role-home-header"><div><span class="client-eyebrow">ADMINISTRACIÓN · COFFEE STATION</span><h1>Resumen del día</h1><p>Hola, {{ session.name() }}. Aquí tienes la actividad de hoy.</p></div><div class="admin-header-actions"><button mat-stroked-button (click)="load()" [disabled]="loading()">Actualizar</button><button mat-flat-button class="primary" (click)="reports()">Informes y cupones →</button></div></header>
   @if (error()) { <p class="api-note" role="alert">{{ error() }}</p>}
-  <section class="role-home-kpis"><article><span>PEDIDOS ACTIVOS</span><strong>{{ orderCount() }}</strong></article><article><span>VENTAS DE HOY</span><strong>{{ dailySales().toFixed(2).replace('.', ',') }} €</strong></article><article><span>PRODUCTOS TOP</span><strong>{{ ranking().length }}</strong></article><article><span>INFORMES</span><strong>Hoy</strong></article></section>
-  <div class="admin-home-lower"><section class="role-home-panel"><header><h2>Productos más vendidos</h2></header>@for (item of ranking(); track item.nombre; let i = $index) { <div class="admin-ranking-row"><span>{{ i + 1 }}</span><strong>{{ item.nombre }}</strong><small>{{ item.totalVendido }} uds.</small></div> }</section>
-  <section class="role-home-panel admin-shortcuts"><h2>Accesos rápidos</h2><button mat-stroked-button (click)="menu()">Gestionar carta →</button><button mat-stroked-button (click)="orders()">Gestionar pedidos →</button><button mat-stroked-button (click)="reports()">Ver informes →</button><button mat-stroked-button (click)="logout()">Cerrar sesión</button></section></div>
+  <section class="role-home-kpis"><article><span>PEDIDOS ACTIVOS</span><strong>{{ orderCount() }}</strong><small>En preparación o pendientes</small></article><article><span>PEDIDOS DE HOY</span><strong>{{ ordersToday() }}</strong><small>Pedidos entregados registrados</small></article><article><span>VENTAS DE HOY</span><strong>{{ dailySales().toFixed(2).replace('.', ',') }} €</strong><small>Solo pedidos entregados</small></article><article><span>PRODUCTO MÁS VENDIDO</span><strong>{{ ranking()[0]?.totalVendido ?? 0 }} uds.</strong><small>{{ ranking()[0]?.nombre ?? 'Sin ventas todavía' }}</small></article></section>
+  <div class="admin-home-lower"><section class="role-home-panel"><header><div><span class="client-eyebrow">VENTAS ENTREGADAS · HOY</span><h2>Productos más vendidos</h2></div><button mat-button (click)="reports()">Ver informe →</button></header>
+      @if (loading()) { <p class="role-home-empty" aria-live="polite">Actualizando el resumen…</p> }
+      @else if (ranking().length) { @for (item of ranking(); track item.nombre; let i = $index) { <div class="admin-ranking-row"><span>{{ i + 1 }}</span><strong>{{ item.nombre }}</strong><small>{{ item.totalVendido }} uds.</small></div> } }
+      @else { <p class="role-home-empty">Aún no hay ventas entregadas para mostrar.</p> }
+    </section>
+  <section class="role-home-panel admin-shortcuts"><span class="client-eyebrow">GESTIÓN</span><h2>Accesos rápidos</h2>
+    <button mat-stroked-button class="quick-action" (click)="menu()"><span>Gestionar carta</span><span class="quick-action-arrow" aria-hidden="true">↗</span></button>
+    <button mat-stroked-button class="quick-action" (click)="orders()"><span>Gestionar pedidos</span><span class="quick-action-arrow" aria-hidden="true">↗</span></button>
+    <button mat-stroked-button class="quick-action" (click)="reports()"><span>Informes y cupones</span><span class="quick-action-arrow" aria-hidden="true">↗</span></button>
+    <button mat-button class="logout-link" (click)="logout()">Cerrar sesión</button>
+  </section></div>
 </main>

@@ -1,11 +1,21 @@
 <main class="workspace pos-workspace">
   <div class="pos-main">
-    <header class="workspace-header"><button mat-button class="client-back" (click)="home()">← Inicio</button><div><h1>Nuestra Carta</h1><p>Elige algo rico para acompañar tu pausa.</p></div>
+    <header class="workspace-header"><button mat-button class="client-back" (click)="home()">← {{ session.role() === 'ADMIN' ? 'Administración' : session.role() === 'BARISTA' ? 'Operaciones' : 'Inicio' }}</button><div><h1>Nuestra Carta</h1><p>Elige algo rico para acompañar tu pausa.</p></div>
       @if (session.role() === 'ADMIN') { <button mat-flat-button class="primary" (click)="openProductForm()">+ Nuevo producto</button> }
     </header>
     @if (!session.authenticated && error()) { <p class="inline-feedback error" role="alert">{{ error() }}</p>}
     <div class="filters">
       <div class="category-tabs" aria-label="Filtrar por categoría">@for (name of categoryNames; track name) { <button mat-stroked-button [class.active]="category() === name" (click)="category.set(name); page.set(0); searchProducts()">{{ name }}</button> }</div>
+      @if (session.role() === 'ADMIN' || session.role() === 'BARISTA') {
+        <section class="category-availability" aria-label="Disponibilidad de categorías">
+          <strong>Disponibilidad por categoría</strong>
+          <div>@for (item of categories(); track item.id) {
+            <button mat-stroked-button [disabled]="updatingCategoryId() === item.id" [attr.aria-label]="(item.disponibilidad ? 'Agotar ' : 'Reponer ') + item.nombre" (click)="toggleCategoryAvailability(item)">
+              {{ item.disponibilidad ? 'Agotar' : 'Reponer' }} {{ item.nombre }}
+            </button>
+          }</div>
+        </section>
+      }
       <div class="filter-panel">
         <div class="filter-heading"><span class="filter-heading-icon" aria-hidden="true">⌕</span><div><strong>Encuentra tu favorito</strong><small>Filtra la carta a tu gusto</small></div></div>
         <div class="search-row">
@@ -27,13 +37,13 @@
         <mat-card appearance="outlined" class="product-card col">
           <div class="product-title"><strong>{{ product.name }}</strong><span>{{ product.available ? product.category : 'Agotado' }}</span></div>
           <p>{{ product.description }}</p><p class="allergens">Alérgenos: {{ product.allergens.join(', ') || 'Ninguno' }}</p>
-          <button mat-button (click)="detail(product)">Ver detalle</button>
+          <button mat-button class="product-detail" (click)="detail(product)">Ver detalle <span aria-hidden="true">→</span></button>
           @if (session.role() === 'ADMIN') { <button mat-button (click)="toggleAvailability(product)">Cambiar disponibilidad</button><button mat-button (click)="openProductForm(product)">Editar</button><button mat-button (click)="deactivate(product)">Dar de baja</button> }
           <footer><b class="elegant-number">{{ product.price.toFixed(2).replace('.', ',') }} €</b>
             @if (!session.authenticated) {
-              <button mat-flat-button class="primary add-product" (click)="login()"><span class="add-product-icon" aria-hidden="true">→</span><span>Pedir</span></button>
+              <button mat-flat-button class="primary add-product" (click)="login()"><svg class="add-product-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.75 3.75h10.5v16.5H6.75zM9.75 7.5h4.5M9.75 11.25h4.5M9.75 15h4.5M3.75 7.5h3M3.75 11.25h3M3.75 15h3M17.25 7.5h3M17.25 11.25h3M17.25 15h3" /></svg><span>Pedir</span></button>
             } @else {
-              <button mat-flat-button class="primary add-product" [disabled]="!product.available" (click)="add(product)"><span class="add-product-icon" aria-hidden="true">+</span><span>Añadir</span></button>
+              <button mat-flat-button class="primary add-product" [disabled]="!product.available" (click)="add(product)"><svg class="add-product-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.75 5.25h2l1.5 7.5h9.5l2.25-5.25H6.9M8.25 18.75a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0ZM18.75 18.75a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z" /></svg><span>Añadir</span></button>
             }
           </footer>
         </mat-card>
@@ -49,7 +59,7 @@
       } @else { <div class="cart-empty"><span aria-hidden="true">☕</span><p>Aún no has añadido nada.<br>Elige algo rico de la carta.</p></div> }
       <section class="coupon-box">
         <div class="coupon-heading"><span class="coupon-icon" aria-hidden="true">%</span><div><strong>¿Tienes un cupón?</strong><small>Escríbelo aquí para aplicarlo</small></div></div>
-        <div class="coupon-line"><mat-form-field appearance="outline"><mat-label>Código promocional</mat-label><input matInput autocomplete="off" placeholder="EJ. CAFE10" [ngModel]="couponCode()" (ngModelChange)="couponCode.set($event.toUpperCase()); couponError.set('')" /></mat-form-field><button mat-flat-button class="primary" (click)="validateCoupon()">Aplicar</button></div>
+        <div class="coupon-line"><mat-form-field appearance="outline"><mat-label>Código promocional</mat-label><input matInput autocomplete="off" [ngModel]="couponCode()" (ngModelChange)="couponCode.set($event.toUpperCase()); coupon.set(null); couponError.set('')" /></mat-form-field><button mat-flat-button class="primary" (click)="validateCoupon()">Aplicar</button></div>
         @if (couponError()) { <p class="inline-feedback error coupon-feedback" role="alert">{{ couponError() }}</p> }
         @if (coupon()?.valido) { <div class="coupon-applied" role="status">✓ {{ coupon()?.mensaje }} · Ahorras {{ discount.toFixed(2).replace('.', ',') }} €</div> }
       </section>
@@ -61,16 +71,25 @@
   }
 </main>
 @if (showProductModal()) {
-  <div class="modal-backdrop" (click)="showProductModal.set(false)"><mat-card appearance="outlined" class="modal product-modal" (click)="$event.stopPropagation()">
+  <div class="modal-backdrop product-modal-backdrop" (click)="showProductModal.set(false)"><mat-card appearance="outlined" class="modal product-modal" (click)="$event.stopPropagation()">
     <header><div><h2>{{ editingId() === null ? 'Nuevo producto' : 'Editar producto' }}</h2></div><button (click)="showProductModal.set(false)">Cerrar</button></header>
     <div class="modal-body">
       <mat-form-field appearance="outline" class="w-100"><mat-label>Nombre</mat-label><input matInput [ngModel]="draft().name" (ngModelChange)="draft.update(d => ({...d, name: $event}))" /></mat-form-field>
       <mat-form-field appearance="outline" class="w-100"><mat-label>Descripción</mat-label><input matInput [ngModel]="draft().description" (ngModelChange)="draft.update(d => ({...d, description: $event}))" /></mat-form-field>
       <mat-form-field appearance="outline" class="w-100"><mat-label>Precio</mat-label><input matInput type="number" [ngModel]="draft().price" (ngModelChange)="draft.update(d => ({...d, price: $event}))" /></mat-form-field>
-      <mat-form-field appearance="outline" class="w-100"><mat-label>Categoría</mat-label><mat-select [ngModel]="draft().categoryId" (ngModelChange)="draft.update(d => ({...d, categoryId: $event}))">@for (category of categories(); track category.id) { <mat-option [value]="category.id">{{ category.nombre }}</mat-option> }</mat-select></mat-form-field>
-      <mat-form-field appearance="outline" class="w-100"><mat-label>IDs de alérgenos separados por comas</mat-label><input matInput [ngModel]="draft().allergenIds" (ngModelChange)="draft.update(d => ({...d, allergenIds: $event}))" /></mat-form-field>
+      <mat-form-field appearance="outline" class="w-100"><mat-label>Categoría</mat-label><mat-select panelClass="product-form-select-panel" [ngModel]="draft().categoryId" (ngModelChange)="draft.update(d => ({...d, categoryId: $event}))">
+        @if (categoriesLoading()) { <mat-option disabled>Cargando categorías…</mat-option> }
+        @for (category of categories(); track category.id) { <mat-option [value]="category.id">{{ category.nombre }}</mat-option> }
+        @if (!categoriesLoading() && !categories().length) { <mat-option disabled>No hay categorías disponibles</mat-option> }
+      </mat-select></mat-form-field>
+      @if (categoryError()) { <p class="inline-feedback error" role="alert">No se pudieron cargar las categorías: {{ categoryError() }}</p> }
+      @if (allergenError()) { <p class="inline-feedback error" role="alert">No se pudieron cargar los alérgenos: {{ allergenError() }}</p> }
+      <mat-form-field appearance="outline" class="w-100"><mat-label>Alérgenos</mat-label><mat-select multiple panelClass="product-form-select-panel" [ngModel]="draft().allergenIds" (ngModelChange)="draft.update(d => ({...d, allergenIds: $event}))">
+        @for (allergen of allergens(); track allergen.id) { <mat-option [value]="allergen.id">{{ allergen.nombre }}</mat-option> }
+        @if (!allergens().length) { <mat-option disabled>{{ allergensLoading() ? 'Cargando alérgenos…' : 'No hay alérgenos disponibles' }}</mat-option> }
+      </mat-select><mat-hint>Puedes seleccionar más de uno</mat-hint></mat-form-field>
     </div>
-    <footer><button mat-button (click)="showProductModal.set(false)">Cancelar</button><button mat-flat-button class="primary" (click)="saveProduct()">Guardar</button></footer>
+    <footer><button mat-button (click)="showProductModal.set(false)">Cancelar</button><button mat-flat-button class="primary" [disabled]="categoriesLoading() || allergensLoading()" (click)="saveProduct()">Guardar</button></footer>
   </mat-card></div>
 }
 @if (selectedProduct(); as product) {

@@ -1,4 +1,5 @@
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -11,9 +12,47 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, switchMap, catchError, of } from 'rxjs';
 import { CafeteriaApiService } from '../../cafeteria-api.service';
 import { AuthSessionService } from '../../auth-session.service';
-import { ApiCategory, ApiCouponValidation, ProductoCarta, crearProductoCarta } from '../../models/coffeestation.models';
+import { ApiAllergen, ApiCategory, ApiCouponValidation, ProductoCarta, crearProductoCarta } from '../../models/coffeestation.models';
 
 interface CartLine { product: ProductoCarta; quantity: number; }
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function couponApiError(error: unknown): string {
+  if (isRecord(error)) {
+    const body = error['error'];
+    if (isRecord(body)) {
+      for (const key of ['detail', 'message', 'mensaje', 'title']) {
+        const message = body[key];
+        if (typeof message === 'string' && message.trim()) return message;
+      }
+      if (Array.isArray(body['errors'])) {
+        const messages = body['errors'].filter((item): item is string => typeof item === 'string');
+        if (messages.length) return messages.join(' ');
+      }
+    }
+    const message = error['message'];
+    if (typeof message === 'string' && message.trim()) return message;
+  }
+  if (error instanceof Error && error.message.trim()) return error.message;
+  return 'No se pudo validar el cupón.';
+}
+
+function apiErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof HttpErrorResponse) {
+    const body = error.error;
+    if (isRecord(body)) {
+      for (const key of ['detail', 'message', 'mensaje', 'title']) {
+        const message = body[key];
+        if (typeof message === 'string' && message.trim()) return message;
+      }
+    }
+    return `${fallback} (HTTP ${error.status}).`;
+  }
+  return error instanceof Error ? error.message : fallback;
+}
 
 @Component({
   selector: 'app-menu',
@@ -28,6 +67,7 @@ export class MenuComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly searchRequests = new Subject<void>();
   readonly categories = signal<ApiCategory[]>([]);
+  readonly allergens = signal<ApiAllergen[]>([]);
   readonly products = signal<ProductoCarta[]>([]);
   readonly cart = signal<CartLine[]>([]);
   readonly category = signal('Todos');
@@ -43,10 +83,15 @@ export class MenuComponent implements OnInit {
   readonly couponError = signal('');
   readonly couponCode = signal('');
   readonly coupon = signal<ApiCouponValidation | null>(null);
+  readonly updatingCategoryId = signal<number | null>(null);
+  readonly allergenError = signal('');
+  readonly allergensLoading = signal(false);
+  readonly categoryError = signal('');
+  readonly categoriesLoading = signal(false);
   readonly selectedProduct = signal<ProductoCarta | null>(null);
   readonly showProductModal = signal(false);
   readonly editingId = signal<number | null>(null);
-  readonly draft = signal({ name: '', description: '', price: '', categoryId: '', allergenIds: '' });
+  readonly draft = signal({ name: '', description: '', price: '', categoryId: '', allergenIds: [] as number[] });
 
   ngOnInit() {
     this.searchRequests.pipe(
@@ -79,13 +124,29 @@ export class MenuComponent implements OnInit {
 
   async load() {
     this.loading.set(true);
-    try {
-      this.categories.set(await this.api.listCategories());
-      this.searchProducts();
-    } catch (error) {
-      this.error.set(error instanceof Error ? error.message : 'No se pudo cargar la carta.');
-      this.loading.set(false);
+    this.error.set('');
+    this.allergenError.set('');
+    this.allergensLoading.set(true);
+    const [categoriesResult, allergensResult] = await Promise.allSettled([
+      this.api.listCategories(),
+      this.api.listAllergens(),
+    ]);
+
+    if (categoriesResult.status === 'fulfilled') {
+      this.categories.set(categoriesResult.value);
+    } else {
+      this.error.set(categoriesResult.reason instanceof Error ? categoriesResult.reason.message : 'No se pudieron cargar las categorías.');
     }
+
+    if (allergensResult.status === 'fulfilled') {
+      this.allergens.set(allergensResult.value);
+    } else {
+      this.allergenError.set(allergensResult.reason instanceof Error ? allergensResult.reason.message : 'No se pudieron cargar los alérgenos.');
+    }
+
+    this.allergensLoading.set(false);
+    this.searchProducts();
+    this.loading.set(false);
   }
 
   async searchProducts() {
@@ -113,8 +174,24 @@ export class MenuComponent implements OnInit {
     void this.searchProducts();
   }
 
+  async toggleCategoryAvailability(category: ApiCategory) {
+    this.updatingCategoryId.set(category.id);
+    this.error.set('');
+    try {
+      await this.api.changeCategoryAvailability(category.id, !category.disponibilidad);
+      this.categories.set(await this.api.listCategories());
+      await this.searchProducts();
+    } catch (error) {
+      this.error.set(error instanceof Error ? error.message : 'No se pudo cambiar la disponibilidad de la categoría.');
+    } finally {
+      this.updatingCategoryId.set(null);
+    }
+  }
+
   add(product: ProductoCarta) {
     if (!product.canAddToCart()) { this.error.set('Este producto no está disponible.'); return; }
+    this.coupon.set(null);
+    this.couponError.set('');
     const existing = this.cart().find((line) => line.product.id === product.id);
     if (existing) {
       if (existing.quantity >= 20) { this.error.set('Máximo 20 unidades por producto.'); return; }
@@ -124,12 +201,13 @@ export class MenuComponent implements OnInit {
 
   async validateCoupon() {
     this.couponError.set('');
+    this.coupon.set(null);
     if (!this.couponCode().trim() || !this.cart().length) { this.couponError.set('Añade productos e introduce un cupón.'); return; }
     try {
-      const result = await this.api.validateCoupon(this.couponCode().trim().toUpperCase(), this.subtotal, this.session.name() || undefined);
+      const result = await this.api.validateCoupon(this.couponCode().trim().toUpperCase(), this.subtotal, this.session.email() || undefined);
       this.coupon.set(result);
       this.couponError.set(result.valido ? '' : result.mensaje);
-    } catch (error) { this.couponError.set(error instanceof Error ? error.message : 'No se pudo validar el cupón.'); }
+    } catch (error) { this.couponError.set(couponApiError(error)); }
   }
 
   async confirm() {
@@ -144,27 +222,62 @@ export class MenuComponent implements OnInit {
     } catch (error) { this.error.set(error instanceof Error ? error.message : 'No se pudo crear el pedido.'); }
   }
 
-  openProductForm(product?: ProductoCarta) {
+  async openProductForm(product?: ProductoCarta) {
     this.editingId.set(product?.id ?? null);
     this.draft.set({
       name: product?.name ?? '', description: product?.description ?? '', price: product ? String(product.price) : '',
       categoryId: String(this.categories().find((item) => item.nombre === product?.category)?.id ?? ''),
-      allergenIds: '',
+      allergenIds: [],
     });
     this.showProductModal.set(true);
+    this.categoriesLoading.set(true);
+    this.allergensLoading.set(true);
+    this.categoryError.set('');
+    this.allergenError.set('');
+
+    const [categoriesResult, allergensResult] = await Promise.allSettled([
+      this.api.listCategories(),
+      this.api.listAllergens(),
+    ]);
+
+    if (categoriesResult.status === 'fulfilled') {
+      this.categories.set(categoriesResult.value);
+      const selectedCategory = categoriesResult.value.find((item) => item.nombre === product?.category);
+      if (selectedCategory) this.draft.update((draft) => ({ ...draft, categoryId: String(selectedCategory.id) }));
+    } else {
+      this.categoryError.set(apiErrorMessage(categoriesResult.reason, 'No se pudieron cargar las categorías.'));
+    }
+    this.categoriesLoading.set(false);
+
+    if (allergensResult.status === 'fulfilled') {
+      this.allergens.set(allergensResult.value);
+      const allergenIds = product
+        ? allergensResult.value
+          .filter((allergen) => product.allergens.some((name) => name.toLocaleLowerCase() === allergen.nombre.toLocaleLowerCase()))
+          .map((allergen) => allergen.id)
+        : [];
+      this.draft.update((draft) => ({ ...draft, allergenIds }));
+    } else {
+      this.allergenError.set(apiErrorMessage(allergensResult.reason, 'No se pudieron cargar los alérgenos.'));
+    }
+    this.allergensLoading.set(false);
   }
 
   async saveProduct() {
+    if (this.categoriesLoading() || this.allergensLoading()) return;
+    if (this.categoryError() || this.allergenError()) {
+      this.error.set('No se puede guardar hasta que se carguen las categorías y los alérgenos.');
+      return;
+    }
     const draft = this.draft();
     const price = Number(String(draft.price).replace(',', '.'));
     const categoryId = Number(draft.categoryId);
     if (!draft.name.trim() || !categoryId || !Number.isFinite(price) || price <= 0) { this.error.set('Completa nombre, categoría y precio.'); return; }
-    const ids = draft.allergenIds.trim() ? draft.allergenIds.split(',').map((value) => Number(value.trim())) : [];
-    if (ids.some((id) => !Number.isInteger(id) || id <= 0)) { this.error.set('Los IDs de alérgenos no son válidos.'); return; }
-    const payload = { nombre: draft.name.trim(), descripcion: draft.description.trim(), precio: price, idCategoria: categoryId, idAlergenos: ids };
+    const payload = { nombre: draft.name.trim(), descripcion: draft.description.trim(), precio: price, idCategoria: categoryId, idAlergenos: draft.allergenIds };
     try {
       if (this.editingId() === null) await this.api.createProduct(payload); else await this.api.updateProduct(this.editingId() as number, payload);
-      this.showProductModal.set(false); this.success.set('Producto guardado correctamente.'); await this.load();
+      this.showProductModal.set(false); this.success.set('Producto guardado correctamente.');
+      await this.load();
     } catch (error) { this.error.set(error instanceof Error ? error.message : 'No se pudo guardar el producto.'); }
   }
 
@@ -189,5 +302,14 @@ export class MenuComponent implements OnInit {
     }
   }
   login() { void this.router.navigateByUrl('/login'); }
-  home() { void this.router.navigateByUrl(this.session.role() === 'CLIENTE' ? '/cliente' : '/inicio'); }
+  home() {
+    const destination = this.session.role() === 'ADMIN'
+      ? '/administracion'
+      : this.session.role() === 'BARISTA'
+        ? '/barista'
+        : this.session.role() === 'CLIENTE'
+          ? '/cliente'
+          : '/inicio';
+    void this.router.navigateByUrl(destination);
+  }
 }
