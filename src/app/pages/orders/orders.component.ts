@@ -28,6 +28,7 @@ export class OrdersComponent implements OnInit {
   readonly detailLoading = signal(false);
   readonly detailError = signal('');
   readonly loading = signal(false);
+  private readonly clientNames = signal<Record<number, string>>({});
 
   ngOnInit() {
     timer(0, 15_000).pipe(
@@ -42,7 +43,15 @@ export class OrdersComponent implements OnInit {
   async load(silent = false) {
     if (!silent || !this.orders().length) this.loading.set(true);
     this.error.set('');
-    try { this.orders.set(await this.api.listOrders()); }
+    try {
+      const orders = await this.api.listOrders();
+      this.orders.set(orders);
+      orders.forEach(order => {
+        if (order.clienteId && !this.clientNames()[order.clienteId]) {
+          void this.loadClientName(order.clienteId);
+        }
+      });
+    }
     catch (error) { this.error.set(error instanceof Error ? error.message : 'No se pudieron cargar los pedidos.'); }
     finally { this.loading.set(false); }
   }
@@ -99,7 +108,45 @@ export class OrdersComponent implements OnInit {
     this.detailError.set('');
     this.detailLoading.set(false);
   }
-  orderTotal(order: ApiOrder) { return order.total ?? order.lineas.reduce((sum, line) => sum + line.subtotal, 0); }
+  async loadClientName(id: number) {
+    if (this.clientNames()[id] && this.clientNames()[id] !== 'Cargando...') return;
+    this.clientNames.update(names => ({ ...names, [id]: 'Cargando...' }));
+    try {
+      const user = await this.api.getUser(id);
+      this.clientNames.update(names => ({ ...names, [id]: user.nombre }));
+    } catch (error) {
+      console.error(`[DEBUG_LOG] Error cargando nombre de cliente #${id}:`, error);
+      this.clientNames.update(names => ({ ...names, [id]: `Cliente #${id} (Sin nombre)` }));
+    }
+  }
+
+  clientDisplayName(clienteId: number | null): string {
+    if (!clienteId) return 'Anónimo';
+    return this.clientNames()[clienteId] ?? `Cargando...`;
+  }
+
+  orderTotal(order: ApiOrder) {
+    if (order.total !== undefined && order.total !== null && order.total !== 0) return order.total;
+    const subtotal = this.calculateSubtotal(order);
+    const total = Math.max(0, subtotal - (order.descuento ?? 0));
+    return Number.isNaN(total) ? 0 : total;
+  }
+
+  calculateSubtotal(order: ApiOrder): number {
+    if (order.subtotal !== undefined && order.subtotal !== null && order.subtotal !== 0) return order.subtotal;
+    return (order.lineas ?? []).reduce((sum, line) => sum + (line.subtotal ?? 0), 0);
+  }
+
+  calculateBase(order: ApiOrder): number {
+    if (order.baseImponible !== undefined && order.baseImponible !== null && order.baseImponible !== 0) return order.baseImponible;
+    return this.orderTotal(order) / 1.10;
+  }
+
+  calculateIVA(order: ApiOrder): number {
+    if (order.iva !== undefined && order.iva !== null && order.iva !== 0) return order.iva;
+    const total = this.orderTotal(order);
+    return total - (total / 1.10);
+  }
   menu() { void this.router.navigateByUrl('/carta'); }
   home() { void this.router.navigateByUrl(this.session.role() === 'ADMIN' ? '/administracion' : '/barista'); }
   label(state: string) { return ({ pendiente: 'PENDIENTE', en_preparacion: 'EN PREPARACIÓN', listo: 'LISTO PARA RECOGER', entregado: 'ENTREGADO', cancelado: 'CANCELADO' } as Record<string, string>)[state] ?? state.toUpperCase(); }

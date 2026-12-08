@@ -30,13 +30,23 @@
             <header class="barista-order-card-header">
               <div class="barista-order-heading">
                 <span class="barista-turn-label">TURNO</span>
-                <strong class="barista-order-turn">#{{ order.numeroTurno }}</strong>
+                <strong class="barista-order-turn">#{{ order.numeroTurno }} - Cliente #{{ order.clienteId || 'Anónimo' }}</strong>
                 <span class="barista-order-date">{{ orderDate(order.fecha) }}</span>
               </div>
               <span class="barista-state-chip" [class.status-pendiente]="order.estado === 'pendiente'" [class.status-en_preparacion]="order.estado === 'en_preparacion'" [class.status-listo]="order.estado === 'listo'">{{ label(order.estado) }}</span>
             </header>
             <div class="barista-order-card-body">
-              <h3>Detalle del pedido</h3>
+              <div class="barista-order-detail-header">
+                <h3>Detalle del pedido</h3>
+                <button
+                  type="button"
+                  class="barista-detail-toggle"
+                  [attr.aria-expanded]="expandedOrderId() === order.id"
+                  (click)="toggleExpanded(order.id)"
+                >
+                  {{ expandedOrderId() === order.id ? 'Ver menos' : 'Ver más' }}
+                </button>
+              </div>
               @if (order.lineas.length) {
                 <ul class="barista-order-lines">
                   @for (line of order.lineas; track line.productoId + '-' + $index) {
@@ -46,7 +56,7 @@
                         <span class="barista-line-name">{{ line.productoNombre }}</span>
                         <span class="barista-line-price">{{ line.subtotal.toFixed(2).replace('.', ',') }} €</span>
                       </div>
-                      @if (line.alergenos?.length) {
+                      @if (expandedOrderId() === order.id && line.alergenos?.length) {
                         <div class="barista-line-allergens">
                           <span class="barista-allergens-label">Alérgenos:</span>
                           {{ line.alergenos.join(', ') }}
@@ -58,25 +68,30 @@
               } @else {
                 <p class="barista-no-lines">El servidor no ha enviado el detalle de este pedido.</p>
               }
-              <div class="barista-order-total">
-                <span>Subtotal</span>
-                <strong>{{ (order.subtotal ?? 0).toFixed(2).replace('.', ',') }} €</strong>
-              </div>
-              @if (order.descuento !== undefined && order.descuento > 0) {
-                <div class="barista-order-total">
-                  <span>Descuento</span>
-                  <strong>-{{ order.descuento.toFixed(2).replace('.', ',') }} €</strong>
+
+              @if (expandedOrderId() === order.id) {
+                <div class="barista-expanded-totals">
+                  <div class="barista-order-total">
+                    <span>Subtotal</span>
+                    <strong>{{ calculateSubtotal(order).toFixed(2).replace('.', ',') }} €</strong>
+                  </div>
+                  @if (order.descuento !== undefined && order.descuento > 0) {
+                    <div class="barista-order-total">
+                      <span>Descuento</span>
+                      <strong>-{{ order.descuento.toFixed(2).replace('.', ',') }} €</strong>
+                    </div>
+                  }
+                  <div class="barista-order-total">
+                    <span>Base imponible</span>
+                    <strong>{{ calculateBase(order).toFixed(2).replace('.', ',') }} €</strong>
+                  </div>
+                  <div class="barista-order-total">
+                    <span>Cuota IVA (10%)</span>
+                    <strong>{{ calculateIVA(order).toFixed(2).replace('.', ',') }} €</strong>
+                  </div>
                 </div>
               }
-              <div class="barista-order-total">
-                <span>Base imponible</span>
-                <strong>{{ (order.baseImponible ?? 0).toFixed(2).replace('.', ',') }} €</strong>
-              </div>
-              <div class="barista-order-total">
-                <span>Cuota IVA (10%)</span>
-                <strong>{{ (order.iva ?? 0).toFixed(2).replace('.', ',') }} €</strong>
-              </div>
-              <div class="barista-order-total"><span>Total</span><strong>{{ orderTotal(order).toFixed(2).replace('.', ',') }} €</strong></div>
+              <div class="barista-order-total barista-main-total"><span>Total</span><strong>{{ orderTotal(order).toFixed(2).replace('.', ',') }} €</strong></div>
             </div>
             <footer class="barista-order-card-footer">
               <div class="barista-action-label">

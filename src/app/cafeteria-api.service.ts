@@ -173,6 +173,10 @@ export class CafeteriaApiService {
     return firstValueFrom(this.http.post<ApiCoupon>('/cupones', coupon));
   }
 
+  getUser(id: number): Promise<ApiUser> {
+    return firstValueFrom(this.http.get<ApiUser>(`/api/v1/usuarios/${id}`));
+  }
+
   dailySales(fecha: string): Promise<ApiDailySales> {
     const params = new HttpParams().set('fecha', fecha);
     return firstValueFrom(

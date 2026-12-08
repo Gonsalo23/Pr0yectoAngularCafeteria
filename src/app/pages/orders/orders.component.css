@@ -38,13 +38,15 @@
 .orders-tabs button span { display: grid; min-width: 20px; height: 20px; place-items: center; border-radius: 50%; background: #f0ede5; font-size: .68rem; }
 .order-column h2 { display: flex; align-items: center; justify-content: space-between; margin: 0 0 .7rem; color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: 1.15rem; font-weight: 400; }
 .order-column h2 span { color: #78817b; font-family: inherit; font-size: .8rem; }
-.order-card { margin-bottom: .7rem; border-color: #e7e1d4; border-radius: 12px; background: #fffdf8; }
-.order-card > header { align-items: center; padding-bottom: .5rem; border-bottom: 1px solid #f0ede5; }
-.order-card p { color: #606b63; font-size: .82rem; }
-.order-total, .order-discount { display: flex; justify-content: space-between; gap: .7rem; margin-top: .55rem; font-size: .82rem; }
-.order-total b { color: #29463f; }
-.order-discount { color: #637d60; font-size: .75rem; }
-.order-client { margin-top: 0.4rem; color: #78817b; font-size: 0.75rem; font-style: italic; }
+.order-card { margin-bottom: 0.8rem; border-color: #e7e1d4; border-radius: 12px; background: #fffdf8; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+.order-card > header { align-items: center; padding: 0.8rem 1rem; border-bottom: 1px solid #f0ede5; }
+.order-card-content { padding: 0.8rem 1rem; }
+.order-card p { color: #606b63; font-size: .82rem; margin: 0; }
+.order-summary { margin-bottom: 0.6rem; }
+.order-total-preview { display: flex; justify-content: space-between; gap: .7rem; padding: 0.6rem 0; border-top: 1px dashed #f0ede5; font-size: .82rem; }
+.order-total-preview b { color: #29463f; font-size: 0.9rem; }
+.order-client { margin-top: 0.4rem; padding-bottom: 0.4rem; color: #78817b; font-size: 0.75rem; font-style: italic; }
+.order-actions { padding-top: 0.6rem; }
 .orders-empty { margin: 0; padding: 1rem; border: 1px dashed #ded9cc; border-radius: 10px; color: #838b82; font-size: .8rem; }
 .orders-inline-detail { margin-top: 12px; padding: 12px 14px; border: 1px solid #e4e8df; border-radius: 10px; background: #f8f8f2; color: #40564a; }
 .orders-inline-detail h3 { margin: 0 0 8px; color: #29463f; font-size: 12px; font-weight: 700; }
@@ -57,7 +59,11 @@
 .orders-inline-detail li span:nth-child(2) { overflow-wrap: anywhere; }
 .orders-inline-detail li strong { color: #40564a; font-size: 11px; white-space: nowrap; }
 .orders-inline-detail-total { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 9px; border-top: 1px dashed #dcd7ca; color: #657168; font-size: 11px; }
-.orders-inline-detail-total strong { color: #29463f; font-size: 14px; }
+.orders-inline-detail-total strong { color: #29463f; font-size: 13px; }
+.orders-inline-detail-totals { display: grid; gap: 4px; margin-top: 12px; }
+.final-total { border-top: 2px solid #dcd7ca !important; padding-top: 8px !important; margin-top: 6px !important; }
+.final-total span { color: #29463f; font-weight: 700; font-size: 12px; }
+.final-total strong { font-size: 16px !important; color: #1a2e29; }
 .orders-inline-detail-message, .orders-inline-detail-error { margin: 0; padding: 7px 0; font-size: 12px; line-height: 1.45; }
 .orders-inline-detail-message { color: #68736b; }
 .orders-inline-detail-error { color: #9a5147; }

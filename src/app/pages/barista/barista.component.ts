@@ -24,6 +24,8 @@ export class BaristaComponent implements OnInit {
   readonly success = signal('');
   readonly loading = signal(false);
   readonly updatingOrderId = signal<number | null>(null);
+  readonly expandedOrderId = signal<number | null>(null);
+  private readonly clientNames = signal<Record<number, string>>({});
 
   ngOnInit() {
     void this.load();
@@ -45,6 +47,9 @@ export class BaristaComponent implements OnInit {
       const orders = await this.api.listOrders();
       const detailErrors: string[] = [];
       const hydratedOrders = await Promise.all(orders.map(async (order) => {
+        if (order.clienteId && !this.clientNames()[order.clienteId]) {
+          void this.loadClientName(order.clienteId);
+        }
         const hasNextState = ['pendiente', 'en_preparacion', 'listo'].includes(order.estado);
         if (hasNextState && order.lineas?.length) return order;
 
@@ -123,8 +128,44 @@ export class BaristaComponent implements OnInit {
     } as Record<string, string>)[state] ?? 'Actualizar pedido';
   }
 
+  async loadClientName(id: number) {
+    if (this.clientNames()[id] && this.clientNames()[id] !== 'Cargando...') return;
+    this.clientNames.update(names => ({ ...names, [id]: 'Cargando...' }));
+    try {
+      const user = await this.api.getUser(id);
+      this.clientNames.update(names => ({ ...names, [id]: user.nombre }));
+    } catch (error) {
+      console.error(`[DEBUG_LOG] Error cargando nombre de cliente #${id}:`, error);
+      this.clientNames.update(names => ({ ...names, [id]: `Cliente #${id} (Sin nombre)` }));
+    }
+  }
+
+  clientDisplayName(clienteId: number | null): string {
+    if (!clienteId) return 'Anónimo';
+    return this.clientNames()[clienteId] ?? `Cargando...`;
+  }
+
   orderTotal(order: ApiOrder) {
-    return order.total ?? order.lineas.reduce((sum, line) => sum + line.subtotal, 0);
+    if (order.total !== undefined && order.total !== null && order.total !== 0) return order.total;
+    const subtotal = this.calculateSubtotal(order);
+    const total = Math.max(0, subtotal - (order.descuento ?? 0));
+    return Number.isNaN(total) ? 0 : total;
+  }
+
+  calculateSubtotal(order: ApiOrder): number {
+    if (order.subtotal !== undefined && order.subtotal !== null && order.subtotal !== 0) return order.subtotal;
+    return (order.lineas ?? []).reduce((sum, line) => sum + (line.subtotal ?? 0), 0);
+  }
+
+  calculateBase(order: ApiOrder): number {
+    if (order.baseImponible !== undefined && order.baseImponible !== null && order.baseImponible !== 0) return order.baseImponible;
+    return this.orderTotal(order) / 1.10;
+  }
+
+  calculateIVA(order: ApiOrder): number {
+    if (order.iva !== undefined && order.iva !== null && order.iva !== 0) return order.iva;
+    const total = this.orderTotal(order);
+    return total - (total / 1.10);
   }
 
   orderDate(value: string) {
@@ -140,5 +181,9 @@ export class BaristaComponent implements OnInit {
 
   countByStatus(status: string) {
     return this.orders().filter(o => o.estado === status).length;
+  }
+
+  toggleExpanded(orderId: number) {
+    this.expandedOrderId.update(id => id === orderId ? null : orderId);
   }
 }
