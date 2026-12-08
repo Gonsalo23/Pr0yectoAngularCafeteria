@@ -6,7 +6,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { CafeteriaApiService, CreateCoupon } from '../../cafeteria-api.service';
 import { ApiDailySales, ApiProductRanking } from '../../models/coffeestation.models';
 
@@ -27,11 +26,16 @@ function apiErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
 }
 
+const COUPON_PREFIXES = ['CAFE', 'AROMA', 'BARISTA', 'PROMO', 'LATTE'] as const;
+
 @Component({
   selector: 'app-reports',
-  imports: [FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule],
   templateUrl: './reports.component.html',
   styleUrl: './reports.component.css',
+  host: {
+    '(document:keydown.escape)': 'onEscape()',
+  },
 })
 export class ReportsComponent implements OnInit {
   private readonly api = inject(CafeteriaApiService);
@@ -39,6 +43,7 @@ export class ReportsComponent implements OnInit {
   readonly sales = signal<ApiDailySales | null>(null);
   readonly ranking = signal<ApiProductRanking[]>([]);
   readonly showCoupon = signal(false);
+  readonly savingCoupon = signal(false);
   readonly error = signal('');
   readonly salesError = signal('');
   readonly rankingError = signal('');
@@ -50,6 +55,59 @@ export class ReportsComponent implements OnInit {
   readonly coupon = signal({ code: '', type: 'porcentaje' as 'porcentaje' | 'fijo', value: '', maxUses: '', minimum: '0', start: localDateValue(), end: localDateValue(), email: '' });
 
   ngOnInit() { void this.load(); }
+
+  get couponDiscountPreview(): string {
+    const current = this.coupon();
+    const numeric = Number(String(current.value).replace(',', '.'));
+    if (!Number.isFinite(numeric) || numeric <= 0) {
+      return current.type === 'porcentaje' ? '— %' : '— €';
+    }
+    if (current.type === 'porcentaje') {
+      const formatted = Number.isInteger(numeric) ? String(numeric) : numeric.toFixed(2).replace('.', ',');
+      return `${formatted} %`;
+    }
+    return `${numeric.toFixed(2).replace('.', ',')} €`;
+  }
+
+  get couponMinimumPreview(): string {
+    const numeric = Number(String(this.coupon().minimum).replace(',', '.'));
+    if (!Number.isFinite(numeric) || numeric <= 0) {
+      return 'Sin mínimo';
+    }
+    return `Mín. ${numeric.toFixed(2).replace('.', ',')} €`;
+  }
+
+  get couponUsesPreview(): string {
+    const maxUses = Number(this.coupon().maxUses);
+    if (!Number.isInteger(maxUses) || maxUses <= 0) {
+      return 'Usos por definir';
+    }
+    return maxUses === 1 ? '1 uso máx.' : `${maxUses} usos máx.`;
+  }
+
+  formatPreviewDate(isoDate: string): string {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+      return '—';
+    }
+    const [year, month, day] = isoDate.split('-');
+    return `${day}/${month}/${year}`;
+  }
+
+  suggestCouponCode() {
+    const prefix = COUPON_PREFIXES[Math.floor(Math.random() * COUPON_PREFIXES.length)];
+    const suffix = Math.floor(100 + Math.random() * 900);
+    this.coupon.update((v) => ({ ...v, code: `${prefix}${suffix}` }));
+  }
+
+  setCouponType(type: 'porcentaje' | 'fijo') {
+    this.coupon.update((v) => ({ ...v, type }));
+  }
+
+  onEscape() {
+    if (this.showCoupon() && !this.savingCoupon()) {
+      this.closeCoupon();
+    }
+  }
 
   async load() {
     this.error.set('');
@@ -83,6 +141,9 @@ export class ReportsComponent implements OnInit {
   }
 
   async createCoupon() {
+    if (this.savingCoupon()) {
+      return;
+    }
     this.error.set('');
     this.success.set('');
     const value = Number(String(this.coupon().value).replace(',', '.'));
@@ -111,19 +172,26 @@ export class ReportsComponent implements OnInit {
       maxUsos: maxUses, importeMinimo: Number.isFinite(minimum) ? minimum : 0,
       ...(coupon.email.trim() ? { emailCliente: coupon.email.trim() } : {}),
     };
+    this.savingCoupon.set(true);
     try {
       await this.api.createCoupon(payload);
       this.showCoupon.set(false);
       this.coupon.set({ code: '', type: 'porcentaje', value: '', maxUses: '', minimum: '0', start: localDateValue(), end: localDateValue(), email: '' });
       this.success.set(`Cupón ${payload.codigo} creado correctamente.`);
     }
-    catch (error) { this.error.set(error instanceof Error ? error.message : 'No se pudo crear el cupón.'); }
+    catch (error) { this.error.set(apiErrorMessage(error, 'No se pudo crear el cupón.')); }
+    finally { this.savingCoupon.set(false); }
   }
 
   openCoupon() {
     this.error.set('');
     this.success.set('');
     this.showCoupon.set(true);
+  }
+
+  closeCoupon() {
+    this.error.set('');
+    this.showCoupon.set(false);
   }
 
   home() { void this.router.navigateByUrl('/administracion'); }

@@ -2,8 +2,8 @@
   <header class="workspace-header"><div><h1>Ventas e informes</h1><p>Cierre diario con IVA y productos más vendidos por periodo</p></div><button mat-flat-button class="primary" (click)="openCoupon()">+ Crear cupón</button><button mat-button (click)="home()">Panel de administración</button></header>
   @if (error() && !showCoupon()) { <p class="api-note" role="alert">{{ error() }}</p>} @if (success()) { <p class="api-note" role="status">{{ success() }}</p>}
   <section class="report-filters" aria-label="Filtros de informes">
-    <div><strong>Ventas del día</strong><mat-form-field appearance="outline"><mat-label>Fecha</mat-label><input matInput type="date" [ngModel]="reportDate()" (ngModelChange)="reportDate.set($event)" /></mat-form-field></div>
-    <div><strong>Productos más vendidos</strong><div class="report-date-range"><mat-form-field appearance="outline"><mat-label>Desde</mat-label><input matInput type="date" [ngModel]="rankingStart()" (ngModelChange)="rankingStart.set($event)" /></mat-form-field><mat-form-field appearance="outline"><mat-label>Hasta</mat-label><input matInput type="date" [ngModel]="rankingEnd()" (ngModelChange)="rankingEnd.set($event)" /></mat-form-field></div></div>
+    <div><span class="client-eyebrow">VENTAS DEL DÍA</span><mat-form-field appearance="outline"><mat-label>Fecha</mat-label><input matInput type="date" [ngModel]="reportDate()" (ngModelChange)="reportDate.set($event)" /></mat-form-field></div>
+    <div><span class="client-eyebrow">PRODUCTOS MÁS VENDIDOS</span><div class="report-date-range"><mat-form-field appearance="outline"><mat-label>Desde</mat-label><input matInput type="date" [ngModel]="rankingStart()" (ngModelChange)="rankingStart.set($event)" /></mat-form-field><mat-form-field appearance="outline"><mat-label>Hasta</mat-label><input matInput type="date" [ngModel]="rankingEnd()" (ngModelChange)="rankingEnd.set($event)" /></mat-form-field></div></div>
     <button mat-flat-button class="primary" (click)="load()" [disabled]="loading()">{{ loading() ? 'Cargando…' : 'Actualizar informes' }}</button>
   </section>
   <div class="kpi-grid row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
@@ -12,21 +12,240 @@
     <mat-card appearance="outlined" class="col"><span>BASE IMPONIBLE</span><strong class="report-price">{{ (sales()?.base ?? 0).toFixed(2).replace('.', ',') }} €</strong></mat-card>
     <mat-card appearance="outlined" class="col"><span>CUOTA IVA</span><strong class="report-price">{{ (sales()?.iva ?? 0).toFixed(2).replace('.', ',') }} €</strong></mat-card>
   </div>
-  <div class="report-grid row g-3"><mat-card appearance="outlined" class="ranking col-12"><header><div><span class="client-eyebrow">RANGO {{ rankingStart() }} — {{ rankingEnd() }}</span><h2>Ranking de productos</h2></div></header>
+  <div class="report-grid row g-3"><mat-card appearance="outlined" class="ranking col-12"><header><div><span class="client-eyebrow">RANGO {{ rankingStart() }} — {{ rankingEnd() }}</span><h2 class="report-title">Ranking de productos</h2></div></header>
     @if (rankingError()) { <p class="api-note" role="alert">No se pudo cargar el top de productos: {{ rankingError() }}</p> }
     @if (loading()) { <p class="report-empty" aria-live="polite">Cargando informes…</p> }
     @else if (ranking().length) { <table><thead><tr><th>#</th><th>Producto</th><th>Unidades vendidas</th></tr></thead><tbody>@for (item of ranking(); track item.nombre; let i = $index) { <tr><td>{{ i + 1 }}</td><td>{{ item.nombre }}</td><td>{{ item.totalVendido }}</td></tr> }</tbody></table> }
     @else { <p class="report-empty">No hay ventas de productos para el periodo seleccionado.</p> }
   </mat-card></div>
 </section>
-@if (showCoupon()) { <div class="modal-backdrop" (click)="showCoupon.set(false)"><mat-card appearance="outlined" class="modal coupon-modal" (click)="$event.stopPropagation()"><header><h2>Crear cupón</h2><button (click)="showCoupon.set(false)">Cerrar</button></header><div class="modal-body coupon-form">
-  @if (error()) { <p class="inline-feedback error" role="alert">{{ error() }}</p> }
-  <mat-form-field appearance="outline" class="w-100"><mat-label>Código</mat-label><input matInput autocomplete="off" maxlength="40" [ngModel]="coupon().code" (ngModelChange)="coupon.update(v => ({...v, code: $event.toUpperCase()}))" /></mat-form-field>
-  <mat-form-field appearance="outline" class="w-100"><mat-label>Tipo</mat-label><mat-select [ngModel]="coupon().type" (ngModelChange)="coupon.update(v => ({...v, type: $event}))"><mat-option value="porcentaje">Porcentaje</mat-option><mat-option value="fijo">Importe fijo</mat-option></mat-select></mat-form-field>
-  <mat-form-field appearance="outline" class="w-100"><mat-label>{{ coupon().type === 'porcentaje' ? 'Descuento (%)' : 'Descuento (€)' }}</mat-label><input matInput type="number" min="0.01" [max]="coupon().type === 'porcentaje' ? 100 : null" step="0.01" [ngModel]="coupon().value" (ngModelChange)="coupon.update(v => ({...v, value: $event}))" /></mat-form-field>
-  <mat-form-field appearance="outline" class="w-100"><mat-label>Usos máximos</mat-label><input matInput type="number" min="1" step="1" [ngModel]="coupon().maxUses" (ngModelChange)="coupon.update(v => ({...v, maxUses: $event}))" /></mat-form-field>
-  <mat-form-field appearance="outline" class="w-100"><mat-label>Pedido mínimo (€)</mat-label><input matInput type="number" min="0" step="0.01" [ngModel]="coupon().minimum" (ngModelChange)="coupon.update(v => ({...v, minimum: $event}))" /></mat-form-field>
-  <mat-form-field appearance="outline" class="w-100"><mat-label>Válido desde</mat-label><input matInput type="date" [ngModel]="coupon().start" (ngModelChange)="coupon.update(v => ({...v, start: $event}))" /></mat-form-field>
-  <mat-form-field appearance="outline" class="w-100"><mat-label>Válido hasta</mat-label><input matInput type="date" [ngModel]="coupon().end" (ngModelChange)="coupon.update(v => ({...v, end: $event}))" /></mat-form-field>
-  <mat-form-field appearance="outline" class="w-100"><mat-label>Email asignado (opcional)</mat-label><input matInput type="email" [ngModel]="coupon().email" (ngModelChange)="coupon.update(v => ({...v, email: $event}))" /></mat-form-field>
-</div><footer><button mat-button (click)="showCoupon.set(false)">Cancelar</button><button mat-flat-button class="primary" (click)="createCoupon()">Publicar cupón</button></footer></mat-card></div>}
+@if (showCoupon()) {
+  <div class="modal-backdrop coupon-backdrop" (click)="closeCoupon()">
+    <mat-card appearance="outlined" class="modal coupon-modal" role="dialog" aria-modal="true" aria-labelledby="coupon-modal-title" (click)="$event.stopPropagation()">
+      <header class="coupon-modal-header">
+        <div class="coupon-header-copy">
+          <span class="coupon-eyebrow">PROMOCIONES · COFFEE STATION</span>
+          <h2 id="coupon-modal-title">Crear cupón</h2>
+        </div>
+        <button type="button" class="coupon-close-btn" aria-label="Cerrar modal" (click)="closeCoupon()">Cerrar ✕</button>
+      </header>
+
+      <div class="modal-body coupon-modal-body">
+        <section class="coupon-ticket" aria-label="Vista previa del cupón">
+          <div class="coupon-ticket-main">
+            <span class="coupon-ticket-kicker">VISTA PREVIA EN TIEMPO REAL</span>
+            <div class="coupon-ticket-code-row">
+              <strong class="coupon-ticket-code" [class.is-placeholder]="!coupon().code.trim()">
+                {{ coupon().code.trim() || 'TU-CODIGO' }}
+              </strong>
+              <span class="coupon-ticket-audience">
+                {{ coupon().email.trim() ? 'Personal · ' + coupon().email.trim() : 'Cupón público' }}
+              </span>
+            </div>
+            <div class="coupon-ticket-meta">
+              <span>{{ couponMinimumPreview }}</span>
+              <span aria-hidden="true">·</span>
+              <span>{{ couponUsesPreview }}</span>
+              <span aria-hidden="true">·</span>
+              <span>{{ formatPreviewDate(coupon().start) }} – {{ formatPreviewDate(coupon().end) }}</span>
+            </div>
+          </div>
+          <div class="coupon-ticket-badge">
+            <b>{{ couponDiscountPreview }}</b>
+            <small>{{ coupon().type === 'porcentaje' ? 'DESCUENTO' : 'REBAJA FIJA' }}</small>
+          </div>
+        </section>
+
+        @if (error()) {
+          <div class="coupon-alert" role="alert">
+            <span class="coupon-alert-icon" aria-hidden="true">!</span>
+            <span>{{ error() }}</span>
+          </div>
+        }
+
+        <form id="coupon-create-form" class="coupon-sections" (ngSubmit)="createCoupon()" novalidate>
+          <section class="coupon-section">
+            <div class="coupon-section-head">
+              <span class="coupon-step">01</span>
+              <div>
+                <h3>Identidad y beneficio</h3>
+                <p>Define el código promocional y cómo se calcula el descuento.</p>
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="coupon-field-label" for="coupon-code">Código promocional</label>
+                <div class="coupon-input-group">
+                  <input
+                    id="coupon-code"
+                    type="text"
+                    class="form-control coupon-control coupon-control-code"
+                    autocomplete="off"
+                    maxlength="40"
+                    name="code"
+                    placeholder="Ej. PROMO2026"
+                    [ngModel]="coupon().code"
+                    (ngModelChange)="coupon.update(v => ({...v, code: $event.toUpperCase()}))" />
+                  <button type="button" class="coupon-suggest-btn" (click)="suggestCouponCode()">Sugerir</button>
+                </div>
+                <small class="coupon-field-hint">Se guardará en mayúsculas sin espacios al principio ni al final.</small>
+              </div>
+
+              <div class="col-12">
+                <span class="coupon-field-label">Tipo de descuento</span>
+                <div class="discount-type-switch" role="radiogroup" aria-label="Tipo de descuento">
+                  <button
+                    type="button"
+                    role="radio"
+                    [attr.aria-checked]="coupon().type === 'porcentaje'"
+                    class="discount-type-option"
+                    [class.is-active]="coupon().type === 'porcentaje'"
+                    (click)="setCouponType('porcentaje')">
+                    <span class="discount-type-icon" aria-hidden="true">%</span>
+                    <span class="discount-type-text">
+                      <strong>Porcentaje</strong>
+                      <small>Rebaja proporcional</small>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    [attr.aria-checked]="coupon().type === 'fijo'"
+                    class="discount-type-option"
+                    [class.is-active]="coupon().type === 'fijo'"
+                    (click)="setCouponType('fijo')">
+                    <span class="discount-type-icon" aria-hidden="true">€</span>
+                    <span class="discount-type-text">
+                      <strong>Importe fijo</strong>
+                      <small>Descuento directo</small>
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-12 col-sm-6">
+                <label class="coupon-field-label" for="coupon-value">
+                  {{ coupon().type === 'porcentaje' ? 'Valor del descuento' : 'Importe de descuento' }}
+                </label>
+                <div class="coupon-input-group">
+                  <input
+                    id="coupon-value"
+                    type="number"
+                    class="form-control coupon-control"
+                    min="0.01"
+                    [max]="coupon().type === 'porcentaje' ? 100 : null"
+                    step="0.01"
+                    name="value"
+                    [placeholder]="coupon().type === 'porcentaje' ? 'Ej. 15' : 'Ej. 3.50'"
+                    [ngModel]="coupon().value"
+                    (ngModelChange)="coupon.update(v => ({...v, value: $event}))" />
+                  <span class="coupon-input-unit">{{ coupon().type === 'porcentaje' ? '%' : '€' }}</span>
+                </div>
+                <small class="coupon-field-hint">{{ coupon().type === 'porcentaje' ? 'Hasta un máximo del 100 %' : 'Importe descontado del total' }}</small>
+              </div>
+
+              <div class="col-12 col-sm-6">
+                <label class="coupon-field-label" for="coupon-minimum">Pedido mínimo</label>
+                <div class="coupon-input-group">
+                  <input
+                    id="coupon-minimum"
+                    type="number"
+                    class="form-control coupon-control"
+                    min="0"
+                    step="0.01"
+                    name="minimum"
+                    placeholder="0"
+                    [ngModel]="coupon().minimum"
+                    (ngModelChange)="coupon.update(v => ({...v, minimum: $event}))" />
+                  <span class="coupon-input-unit">€</span>
+                </div>
+                <small class="coupon-field-hint">Usa 0 € para no exigir mínimo</small>
+              </div>
+            </div>
+          </section>
+
+          <section class="coupon-section">
+            <div class="coupon-section-head">
+              <span class="coupon-step">02</span>
+              <div>
+                <h3>Vigencia y alcance</h3>
+                <p>Controla cuándo está activo, cuántas veces se canjea y quién puede usarlo.</p>
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-12 col-sm-6">
+                <label class="coupon-field-label" for="coupon-start">Válido desde</label>
+                <div class="coupon-input-group">
+                  <input
+                    id="coupon-start"
+                    type="date"
+                    class="form-control coupon-control"
+                    name="start"
+                    [ngModel]="coupon().start"
+                    (ngModelChange)="coupon.update(v => ({...v, start: $event}))" />
+                </div>
+              </div>
+
+              <div class="col-12 col-sm-6">
+                <label class="coupon-field-label" for="coupon-end">Válido hasta</label>
+                <div class="coupon-input-group">
+                  <input
+                    id="coupon-end"
+                    type="date"
+                    class="form-control coupon-control"
+                    name="end"
+                    [ngModel]="coupon().end"
+                    (ngModelChange)="coupon.update(v => ({...v, end: $event}))" />
+                </div>
+              </div>
+
+              <div class="col-12 col-sm-6">
+                <label class="coupon-field-label" for="coupon-max-uses">Usos máximos</label>
+                <div class="coupon-input-group">
+                  <input
+                    id="coupon-max-uses"
+                    type="number"
+                    class="form-control coupon-control"
+                    min="1"
+                    step="1"
+                    name="maxUses"
+                    placeholder="Ej. 50"
+                    [ngModel]="coupon().maxUses"
+                    (ngModelChange)="coupon.update(v => ({...v, maxUses: $event}))" />
+                  <span class="coupon-input-unit">usos</span>
+                </div>
+                <small class="coupon-field-hint">Canjes totales permitidos</small>
+              </div>
+
+              <div class="col-12 col-sm-6">
+                <label class="coupon-field-label" for="coupon-email">Email asignado (opcional)</label>
+                <div class="coupon-input-group">
+                  <input
+                    id="coupon-email"
+                    type="email"
+                    class="form-control coupon-control"
+                    name="email"
+                    placeholder="usuario@ejemplo.com"
+                    [ngModel]="coupon().email"
+                    (ngModelChange)="coupon.update(v => ({...v, email: $event}))" />
+                </div>
+                <small class="coupon-field-hint">Déjalo vacío para cupón público</small>
+              </div>
+            </div>
+          </section>
+        </form>
+      </div>
+
+      <footer class="coupon-modal-footer">
+        <div class="coupon-footer-actions">
+          <button type="button" mat-stroked-button (click)="closeCoupon()" [disabled]="savingCoupon()">Cancelar</button>
+          <button type="submit" form="coupon-create-form" mat-flat-button class="primary" [disabled]="savingCoupon()">
+            {{ savingCoupon() ? 'Publicando…' : 'Publicar cupón' }}
+          </button>
+        </div>
+      </footer>
+    </mat-card>
+  </div>
+}

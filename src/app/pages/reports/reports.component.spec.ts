@@ -7,7 +7,17 @@ describe('ReportsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ReportsComponent],
-      providers: [provideRouter([]), { provide: CafeteriaApiService, useValue: {} }],
+      providers: [
+        provideRouter([]),
+        {
+          provide: CafeteriaApiService,
+          useValue: {
+            dailySales: () => Promise.resolve({ total: 0, base: 0, iva: 0, numPedidos: 0 }),
+            productRanking: () => Promise.resolve([]),
+            createCoupon: () => Promise.resolve({}),
+          },
+        },
+      ],
     }).compileComponents();
   });
 
@@ -33,5 +43,26 @@ describe('ReportsComponent', () => {
     await component.load();
 
     expect(component.error()).toContain('no puede ser posterior');
+  });
+
+  it('opens the coupon modal, suggests a code, and updates live preview', () => {
+    const fixture = TestBed.createComponent(ReportsComponent);
+    const component = fixture.componentInstance;
+
+    component.openCoupon();
+    component.suggestCouponCode();
+    component.setCouponType('fijo');
+    component.coupon.update((c) => ({ ...c, value: '4.5', maxUses: '25', minimum: '12' }));
+    fixture.detectChanges();
+
+    expect(component.showCoupon()).toBe(true);
+    expect(component.coupon().code).toMatch(/^[A-Z]+\d{3}$/);
+    expect(component.couponDiscountPreview).toBe('4,50 €');
+    expect(component.couponMinimumPreview).toBe('Mín. 12,00 €');
+    expect(component.couponUsesPreview).toBe('25 usos máx.');
+    expect(fixture.nativeElement.querySelector('.coupon-ticket')).toBeTruthy();
+
+    component.closeCoupon();
+    expect(component.showCoupon()).toBe(false);
   });
 });

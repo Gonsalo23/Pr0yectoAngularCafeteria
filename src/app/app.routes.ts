@@ -6,7 +6,6 @@ import { PublicHomeComponent } from './pages/public-home/public-home.component';
 import { AuthComponent } from './pages/auth/auth.component';
 import { MenuComponent } from './pages/menu/menu.component';
 import { OrdersComponent } from './pages/orders/orders.component';
-import { ReportsComponent } from './pages/reports/reports.component';
 import { ClientComponent } from './pages/client/client.component';
 import { BaristaComponent } from './pages/barista/barista.component';
 import { AdminComponent } from './pages/admin/admin.component';
@@ -53,7 +52,7 @@ export const routes: Routes = [
   },
   {
     path: 'informes',
-    component: ReportsComponent,
+    loadComponent: () => import('./pages/reports/reports.component').then((m) => m.ReportsComponent),
     canActivate: [roleGuard(['ADMIN'])],
   },
   { path: '**', redirectTo: 'inicio' },

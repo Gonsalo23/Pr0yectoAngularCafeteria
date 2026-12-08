@@ -1,24 +1,98 @@
 :host { display: block; min-width: 0; }
 .reports-workspace { min-height: 100vh; border-left: 1px solid var(--line); border-radius: 13px; }
 .kpi-grid mat-card { display: flex; flex-direction: column; gap: .4rem; padding: 1rem; }
-.kpi-grid strong.report-price { color: #1d2923; font-family: "Inter", "Helvetica Neue", Arial, sans-serif; font-size: 20px; font-style: normal; font-variant-numeric: lining-nums tabular-nums; font-weight: 600; letter-spacing: 0; }
+.kpi-grid strong.report-price { color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: 28px; font-weight: 400; }
 .report-filters { display: grid; grid-template-columns: minmax(180px, .75fr) minmax(280px, 1.5fr) auto; align-items: end; gap: .8rem; margin: 0 0 1rem; padding: 1rem; border: 1px solid #e7e1d4; border-radius: 12px; background: #fffdf8; }
-.report-filters > div > strong { display: block; margin-bottom: .45rem; color: #53645a; font-size: .75rem; }
+.report-filters > div > .client-eyebrow { display: block; margin-bottom: .45rem; }
 .report-filters mat-form-field { width: 100%; }
 .report-date-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
 .report-filters > .primary { min-height: 48px; margin-bottom: 1.25rem; padding: 0 1rem; }
 .ranking { overflow-x: auto; }
 .ranking header { display: flex; align-items: center; justify-content: space-between; margin-bottom: .8rem; }
-.ranking h2 { margin: .2rem 0 0; color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-weight: 400; }
+.ranking h2 { margin: .2rem 0 0; color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: 22px; font-weight: 400; }
 .ranking table { width: 100%; border-collapse: collapse; }
+.ranking td:first-child { color: #8c957e; font-family: "DM Serif Display", Georgia, serif; font-size: 16px; }
 .ranking th, .ranking td { padding: .65rem; border-bottom: 1px solid var(--line); text-align: left; }
 .report-empty { margin: 0; padding: 1.25rem .25rem; color: #838b83; font-size: .85rem; }
-.coupon-form { display: grid; gap: .5rem; }
-.coupon-form .inline-feedback { margin: 0; }
-.coupon-modal { display: flex; min-height: 0; max-height: min(90vh, 850px); flex-direction: column; overflow: hidden; }
-.coupon-modal .modal-body { min-height: 0; overflow-y: auto; }
-.coupon-modal footer { flex: 0 0 auto; }
-.coupon-form { min-height: 0; }
+
+.coupon-backdrop { padding: 16px; background: #192a2570; backdrop-filter: blur(4px); animation: coupon-fade .18s ease-out; }
+.modal.coupon-modal { --mdc-outlined-card-container-shape: 22px; --mdc-outlined-card-outline-color: #ded7c5; --mdc-outlined-card-container-color: #fffdf8; display: flex; flex-direction: column; width: min(94vw, 640px); max-width: 640px; min-height: 0; max-height: min(92dvh, 880px); border: 1px solid #ded7c5; border-radius: 22px; background: #fffdf8; box-shadow: 0 28px 64px #182a253d, 0 4px 16px #182a2514; overflow: hidden; animation: coupon-pop .22s cubic-bezier(.22, 1, .36, 1); }
+.coupon-modal .coupon-modal-header { flex: 0 0 auto; height: auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.55rem; border-bottom: 1px solid #fffdf81f; background: radial-gradient(circle at 92% 18%, #bfd2c42e 0, transparent 42%), linear-gradient(135deg, #29463f 0%, #1d342e 100%); color: #fffdf8; }
+.coupon-header-copy { min-width: 0; }
+.coupon-eyebrow { display: inline-block; margin-bottom: .3rem; color: #bfd2c4; font-size: .63rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.coupon-modal .coupon-modal-header h2 { margin: 0; color: #fffdf8; font-family: "DM Serif Display", Georgia, serif; font-size: 27px; font-weight: 400; line-height: 1.08; }
+.coupon-modal .coupon-close-btn { flex: 0 0 auto; height: auto; min-height: 34px; padding: 0 13px; border: 1px solid #fffdf83d; border-radius: 999px; background: #fffdf81a; color: #fffdf8; font-size: .74rem; font-weight: 600; transition: background-color .16s ease, border-color .16s ease, transform .16s ease; }
+.coupon-modal .coupon-close-btn:hover { background: #fffdf833; border-color: #fffdf86b; transform: translateY(-1px); }
+
+.coupon-modal .coupon-modal-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem 1.55rem; overflow-y: auto; background: #fffdf8; }
+.coupon-ticket { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border: 1px solid #d7dfd1; border-radius: 16px; background: linear-gradient(135deg, #f2f6ee 0%, #faf6eb 100%); box-shadow: 0 6px 18px #29463f0f; overflow: hidden; }
+.coupon-ticket-main { min-width: 0; padding: .95rem 1.15rem; }
+.coupon-ticket-kicker { display: block; color: #6b7c6e; font-size: .62rem; font-weight: 700; letter-spacing: .14em; }
+.coupon-ticket-code-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .4rem; }
+.coupon-ticket-code { display: inline-block; padding: .24rem .62rem; border: 1px dashed #8fa594; border-radius: 8px; background: #fffdf8; color: #29463f; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92rem; font-weight: 700; letter-spacing: .08em; }
+.coupon-ticket-code.is-placeholder { color: #8b968c; border-color: #c8d1c5; }
+.coupon-ticket-audience { max-width: 100%; overflow: hidden; padding: .2rem .55rem; border-radius: 999px; background: #e6ede2; color: #425a4c; font-size: .68rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.coupon-ticket-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; margin-top: .55rem; color: #647168; font-size: .72rem; }
+.coupon-ticket-badge { position: relative; min-width: 124px; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: .95rem 1.2rem; border-left: 1.5px dashed #bfd0bf; background: #29463f0a; text-align: center; }
+.coupon-ticket-badge::before, .coupon-ticket-badge::after { content: ""; position: absolute; left: -8px; width: 15px; height: 15px; border: 1px solid #d7dfd1; border-radius: 50%; background: #fffdf8; }
+.coupon-ticket-badge::before { top: -8px; }
+.coupon-ticket-badge::after { bottom: -8px; }
+.coupon-ticket-badge b { color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: 1.65rem; font-weight: 400; line-height: 1.05; white-space: nowrap; }
+.coupon-ticket-badge small { margin-top: .25rem; color: #6d7f71; font-size: .6rem; font-weight: 700; letter-spacing: .12em; }
+
+.coupon-alert { display: flex; align-items: center; gap: .65rem; padding: .75rem .95rem; border: 1px solid #e7c7c1; border-radius: 12px; background: #fff5f2; color: #9a453b; font-size: .8rem; font-weight: 500; line-height: 1.4; }
+.coupon-alert-icon { flex: 0 0 22px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: #e9bdb6; color: #7d2f27; font-size: .78rem; font-weight: 800; }
+
+.coupon-sections { display: flex; flex-direction: column; gap: 1rem; }
+.coupon-section { display: flex; flex-direction: column; gap: .9rem; padding: 1.05rem 1.15rem 1.15rem; border: 1px solid #e9e2d3; border-radius: 16px; background: #faf7ef; }
+.coupon-section-head { display: flex; align-items: flex-start; gap: .75rem; padding-bottom: .65rem; border-bottom: 1px solid #ebe5d7; }
+.coupon-step { flex: 0 0 28px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px; background: #e7ede2; color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: .85rem; }
+.coupon-section-head h3 { margin: 0; color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: 1.05rem; font-weight: 400; }
+.coupon-section-head p { margin: .15rem 0 0; color: #737e76; font-size: .73rem; line-height: 1.4; }
+
+.coupon-modal .coupon-field-label { display: block; margin: 0 0 .4rem; color: #43524a; font-size: .77rem; font-weight: 600; line-height: 1.25; }
+.coupon-input-group { display: flex; align-items: center; min-height: 46px; padding: 0 .45rem 0 .85rem; border: 1.5px solid #d5ddd3; border-radius: 12px; background: #fffefa; transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease; }
+.coupon-input-group:hover { border-color: #93a697; }
+.coupon-input-group:focus-within { border-color: #29463f; background: #fff; box-shadow: 0 0 0 3px #29463f14; }
+.coupon-control.form-control { flex: 1 1 auto; min-width: 0; padding: .5rem .35rem .5rem 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #25332d; font-size: .9rem; font-weight: 500; line-height: 1.4; }
+.coupon-control.form-control:focus { border: 0; background: transparent; box-shadow: none; outline: none; }
+.coupon-control.form-control::placeholder { color: #9aa39a; opacity: 1; font-weight: 400; }
+.coupon-control-code.form-control { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; letter-spacing: .06em; }
+.coupon-input-unit { flex: 0 0 auto; padding: .24rem .6rem; border-radius: 8px; background: #f2eee4; color: #526359; font-size: .78rem; font-weight: 650; user-select: none; }
+.coupon-suggest-btn { flex: 0 0 auto; min-height: 32px; padding: 0 .75rem; border: 1px solid #d4dfd2; border-radius: 8px; background: #eef3ea; color: #29463f; font-size: .74rem; font-weight: 700; transition: background-color .15s ease, border-color .15s ease; }
+.coupon-suggest-btn:hover { background: #dfeae0; border-color: #b3c8b6; }
+.coupon-field-hint { display: block; margin-top: .32rem; color: #78837b; font-size: .71rem; line-height: 1.35; }
+
+.discount-type-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.discount-type-option { display: flex; align-items: center; gap: .75rem; min-height: 58px; padding: .6rem .85rem; border: 1.5px solid #d8dfd6; border-radius: 13px; background: #fffefa; color: #3f4d46; text-align: left; transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+.discount-type-option:hover { border-color: #9bb09f; transform: translateY(-1px); }
+.discount-type-option.is-active { border-color: #29463f; background: #edf3ea; box-shadow: 0 0 0 2px #29463f1a; }
+.discount-type-icon { flex: 0 0 34px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: #f1ede2; color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: 1.05rem; }
+.discount-type-option.is-active .discount-type-icon { background: #29463f; color: #fffdf8; }
+.discount-type-text { display: flex; flex-direction: column; min-width: 0; }
+.discount-type-text strong { color: #263932; font-size: .83rem; font-weight: 650; }
+.discount-type-text small { color: #748078; font-size: .7rem; }
+
+.coupon-modal .coupon-modal-footer { flex: 0 0 auto; height: auto; min-height: 68px; display: flex; align-items: center; justify-content: flex-end; gap: .85rem; padding: .95rem 1.55rem; border-top: 1px solid #ebe4d5; background: #f7f4ec; }
+.coupon-footer-actions { display: flex; align-items: center; gap: .65rem; }
+.coupon-modal .coupon-modal-footer .coupon-footer-actions button { min-height: 42px; height: auto; padding: 0 1.3rem; border-radius: 11px; font-size: .82rem; }
+
+@keyframes coupon-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes coupon-pop { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+@media (max-width: 600px) {
+  .coupon-backdrop { padding: 10px; }
+  .modal.coupon-modal { width: 100%; max-height: calc(100dvh - 20px); border-radius: 18px; }
+  .coupon-modal .coupon-modal-header { padding: 1.1rem 1.15rem; }
+  .coupon-modal .coupon-modal-body { padding: 1rem 1.15rem; }
+  .coupon-ticket { grid-template-columns: 1fr; }
+  .coupon-ticket-badge { min-width: 0; flex-direction: row; justify-content: space-between; padding: .7rem 1.15rem; border-left: none; border-top: 1.5px dashed #bfd0bf; }
+  .coupon-ticket-badge::before, .coupon-ticket-badge::after { display: none; }
+  .discount-type-switch { grid-template-columns: 1fr; }
+  .coupon-modal .coupon-modal-footer { padding: .9rem 1.15rem; }
+  .coupon-footer-actions { width: 100%; }
+  .coupon-footer-actions button { flex: 1 1 auto; }
+}
 @media (max-width: 760px) {
   .report-filters { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
   .report-filters > .primary { margin: 0; }

@@ -152,14 +152,17 @@ export class OrdersComponent implements OnInit {
   label(state: string) { return ({ pendiente: 'PENDIENTE', en_preparacion: 'EN PREPARACIÓN', listo: 'LISTO PARA RECOGER', entregado: 'ENTREGADO', cancelado: 'CANCELADO' } as Record<string, string>)[state] ?? state.toUpperCase(); }
 
   ordersByStatus(status: string) {
-    return this.orders().filter(o => o.estado === status);
+    return this.orders().filter(o => o.estado.toLowerCase() === status.toLowerCase());
   }
 
   countByStatus(status: string) {
-    return this.ordersByStatus(status).length;
+    return this.orders().filter(o => o.estado.toLowerCase() === status.toLowerCase()).length;
   }
 
   countActive() {
-    return this.orders().filter(o => ['pendiente', 'en_preparacion', 'listo'].includes(o.estado)).length;
+    return this.orders().filter(o => {
+      const s = o.estado.toLowerCase();
+      return s === 'pendiente' || s === 'en_preparacion' || s === 'listo';
+    }).length;
   }
 }

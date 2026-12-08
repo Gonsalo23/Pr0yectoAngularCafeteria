@@ -116,7 +116,7 @@ app-root .mat-mdc-form-field input,
 app-root .mat-mdc-form-field textarea,
 app-root .mat-mdc-select-value { font-size: .88rem; }
 app-root .mat-mdc-form-field input::placeholder,
-app-root .mat-mdc-form-field textarea::placeholder { color: #929b92; opacity: 1; }
+app-root .mat-mdc-form-field textarea::placeholder { color: #929b92; }
 
 app-root .product-form-select-panel.mat-mdc-select-panel {
   max-height: 260px;
@@ -189,8 +189,8 @@ app-root .public-account button { font-size: 11px; }
 app-root .public-account .primary { min-height: 36px; padding: 0 14px; }
 app-root .public-hero { min-height: 330px; display: grid; grid-template-columns: 1fr .95fr; align-items: center; gap: 36px; margin-top: 20px; padding: clamp(24px, 5vw, 58px); overflow: hidden; border-radius: 17px; background: #e9eee3; }
 app-root .public-hero-copy { max-width: 500px; }
-app-root .public-hero h1, app-root .role-home-header h1 { margin: 12px 0; color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: clamp(38px, 5vw, 58px); font-weight: 400; line-height: 1.02; letter-spacing: -.025em; }
-app-root .public-hero h1 em, app-root .role-home-header h1 em { color: #75846b; font-weight: 400; }
+app-root .public-hero h1, app-root .role-home-header h1, app-root .workspace-header h1 { margin: 12px 0; color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: clamp(38px, 5vw, 58px); font-weight: 400; line-height: 1.02; letter-spacing: -.025em; }
+app-root .public-hero h1 em, app-root .role-home-header h1 em, app-root .workspace-header h1 em { color: #75846b; font-weight: 400; }
 app-root .public-hero-copy > p { max-width: 390px; margin: 0; color: #6b776f; font-size: 12px; line-height: 1.7; }
 app-root .public-hero-actions { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
 app-root .public-hero-actions .primary { min-height: 39px; padding: 0 15px; font-size: 11px; }
@@ -232,14 +232,15 @@ app-root .role-home-header > button span { margin-left: 8px; }
 app-root .role-home-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 app-root .role-home-kpis article { min-width: 0; min-height: 112px; display: flex; flex-direction: column; justify-content: center; padding: 16px; border: 1px solid #e4dfd2; border-radius: 10px; background: #fff; }
 app-root .role-home-kpis article > span { color: #77827a; font-size: 8px; font-weight: 700; letter-spacing: .1em; }
-app-root .role-home-kpis article strong { margin-top: 9px; color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: 28px; font-weight: 400; }
+app-root .role-home-kpis article strong,
+app-root .report-price { margin-top: 9px; color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: 28px; font-weight: 400; }
 app-root .role-home-kpis article small { margin-top: 3px; color: #89918a; font-size: 9px; }
 app-root .admin-home { background: linear-gradient(180deg, #f8f7f1 0, #fffdf8 40%); }
 app-root .admin-home .role-home-kpis article:first-child { background: #e9eee3; border-color: #e0e6da; }
 app-root .admin-home-lower { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(220px, .8fr); gap: 14px; margin-top: 16px; }
 app-root .role-home-panel { min-width: 0; padding: 18px; border: 1px solid #e4dfd2; border-radius: 11px; background: #fff; }
 app-root .role-home-panel > header { display: flex; justify-content: space-between; align-items: start; gap: 10px; margin-bottom: 13px; }
-app-root .role-home-panel h2 { margin: 4px 0 0; color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: 22px; font-weight: 400; }
+app-root .role-home-panel h2, app-root .report-title { margin: 4px 0 0; color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: 22px; font-weight: 400; }
 app-root .role-home-panel > header button { color: #52685b; font-size: 10px; }
 app-root .admin-ranking-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 37px; border-top: 1px solid #f0eee7; }
 app-root .admin-ranking-row > span { color: #8c957e; font-family: "DM Serif Display", Georgia, serif; font-size: 16px; }
