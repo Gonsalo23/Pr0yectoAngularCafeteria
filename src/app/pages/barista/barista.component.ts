@@ -110,6 +110,22 @@ export class BaristaComponent implements OnInit {
     }
   }
 
+  async cancelOrder(order: ApiOrder) {
+    if (order.estado !== 'pendiente' || this.updatingOrderId() !== null) return;
+    this.error.set('');
+    this.success.set('');
+    this.updatingOrderId.set(order.id);
+    try {
+      const updated = await this.api.changeOrderState(order.id, 'cancelado');
+      this.orders.update((orders) => orders.map((item) => item.id === updated.id ? updated : item));
+      this.success.set(`Pedido #${updated.numeroTurno} cancelado.`);
+    } catch (error) {
+      this.error.set(error instanceof Error ? error.message : 'No se pudo cancelar el pedido.');
+    } finally {
+      this.updatingOrderId.set(null);
+    }
+  }
+
   label(state: string) {
     return ({
       pendiente: 'Pendiente',

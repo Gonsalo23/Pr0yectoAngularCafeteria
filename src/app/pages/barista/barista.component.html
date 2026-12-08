@@ -98,22 +98,34 @@
                 <span>SIGUIENTE ESTADO</span>
                 <p>{{ updatingOrderId() === order.id ? 'Actualizando…' : actionLabel(order.estado) }}</p>
               </div>
-              <button
-                type="button"
-                class="barista-advance btn btn-success"
-                [class.action-pending]="order.estado === 'pendiente'"
-                [class.action-preparing]="order.estado === 'en_preparacion'"
-                [class.action-ready]="order.estado === 'listo'"
-                (click)="advanceOrder(order)"
-                [disabled]="updatingOrderId() === order.id"
-                [attr.aria-label]="updatingOrderId() === order.id ? 'Actualizando pedido' : actionLabel(order.estado)"
-              >
-                @if (updatingOrderId() === order.id) {
-                  <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-                } @else {
-                  {{ actionLabel(order.estado) }}
+              <div class="barista-footer-buttons">
+                @if (order.estado === 'pendiente') {
+                  <button
+                    type="button"
+                    class="barista-cancel btn btn-outline-danger"
+                    (click)="cancelOrder(order)"
+                    [disabled]="updatingOrderId() === order.id"
+                  >
+                    Cancelar
+                  </button>
                 }
-              </button>
+                <button
+                  type="button"
+                  class="barista-advance btn btn-success"
+                  [class.action-pending]="order.estado === 'pendiente'"
+                  [class.action-preparing]="order.estado === 'en_preparacion'"
+                  [class.action-ready]="order.estado === 'listo'"
+                  (click)="advanceOrder(order)"
+                  [disabled]="updatingOrderId() === order.id"
+                  [attr.aria-label]="updatingOrderId() === order.id ? 'Actualizando pedido' : actionLabel(order.estado)"
+                >
+                  @if (updatingOrderId() === order.id) {
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                  } @else {
+                    {{ actionLabel(order.estado) }}
+                  }
+                </button>
+              </div>
             </footer>
           </mat-card>
         }

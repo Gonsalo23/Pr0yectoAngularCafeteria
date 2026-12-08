@@ -83,10 +83,31 @@
 .barista-refresh:disabled { opacity: .65; }
 .barista-refresh svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 .public-account { justify-content: flex-end; padding-top: 1rem; }
+.barista-footer-buttons { display: flex; gap: 8px; flex: 1 1 auto; justify-content: flex-end; }
+.barista-cancel {
+  height: 48px !important;
+  padding: 0 16px !important;
+  border-radius: 11px !important;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid #dc3545 !important;
+  color: #dc3545 !important;
+  background: transparent !important;
+  transition: all .18s ease;
+}
+.barista-cancel:hover:not(:disabled) {
+  background: #dc3545 !important;
+  color: #fff !important;
+}
+.barista-cancel:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
 @media (max-width: 760px) {
   .barista-order-list { grid-template-columns: 1fr; }
-  .barista-order-card-footer { align-items: flex-start; flex-direction: column; }
-  .barista-queue .barista-order-card-footer { flex-direction: row; align-items: center; }
+  .barista-order-card-footer { align-items: stretch; flex-direction: column; gap: 16px; }
+  .barista-footer-buttons { width: 100%; justify-content: space-between; }
+  .barista-footer-buttons button { flex: 1; }
 }
 @media (max-width: 640px) {
   .barista-header-actions { width: 100%; }
