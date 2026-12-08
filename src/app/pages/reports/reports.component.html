@@ -7,11 +7,13 @@
     <button mat-flat-button class="primary" (click)="load()" [disabled]="loading()">{{ loading() ? 'Cargando…' : 'Actualizar informes' }}</button>
   </section>
   <div class="kpi-grid row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-3">
+    @if (salesError()) { <p class="api-note col-12" role="alert">No se pudieron cargar las ventas: {{ salesError() }}</p> }
     <mat-card appearance="outlined" class="col"><span>VENTAS TOTALES</span><strong class="report-price">{{ (sales()?.total ?? 0).toFixed(2).replace('.', ',') }} €</strong><small>{{ sales()?.numPedidos ?? 0 }} pedidos entregados</small></mat-card>
     <mat-card appearance="outlined" class="col"><span>BASE IMPONIBLE</span><strong class="report-price">{{ (sales()?.base ?? 0).toFixed(2).replace('.', ',') }} €</strong></mat-card>
     <mat-card appearance="outlined" class="col"><span>CUOTA IVA</span><strong class="report-price">{{ (sales()?.iva ?? 0).toFixed(2).replace('.', ',') }} €</strong></mat-card>
   </div>
   <div class="report-grid row g-3"><mat-card appearance="outlined" class="ranking col-12"><header><div><span class="client-eyebrow">RANGO {{ rankingStart() }} — {{ rankingEnd() }}</span><h2>Ranking de productos</h2></div></header>
+    @if (rankingError()) { <p class="api-note" role="alert">No se pudo cargar el top de productos: {{ rankingError() }}</p> }
     @if (loading()) { <p class="report-empty" aria-live="polite">Cargando informes…</p> }
     @else if (ranking().length) { <table><thead><tr><th>#</th><th>Producto</th><th>Unidades vendidas</th></tr></thead><tbody>@for (item of ranking(); track item.nombre; let i = $index) { <tr><td>{{ i + 1 }}</td><td>{{ item.nombre }}</td><td>{{ item.totalVendido }}</td></tr> }</tbody></table> }
     @else { <p class="report-empty">No hay ventas de productos para el periodo seleccionado.</p> }

@@ -1,9 +1,111 @@
 <main class="role-home barista-home">
-  <header class="role-home-header"><div><span class="client-eyebrow">BARISTA · SALA DE OPERACIONES</span><h1>Cola de preparación</h1></div><button mat-flat-button class="primary" (click)="ordersUrl()">Gestionar pedidos →</button></header>
-  @if (error()) { <p class="api-note" role="alert">{{ error() }}</p>}
-  <section class="role-home-kpis barista-kpis"><article><span>PENDIENTES</span><strong>{{ orders().filter(o => o.estado === 'pendiente').length }}</strong></article><article><span>EN PREPARACIÓN</span><strong>{{ orders().filter(o => o.estado === 'en_preparacion').length }}</strong></article><article><span>LISTOS</span><strong>{{ orders().filter(o => o.estado === 'listo').length }}</strong></article></section>
-  <section class="role-home-panel barista-queue"><header><h2>Cola activa</h2><button mat-button (click)="load()">Actualizar</button></header>
-    @for (order of orders(); track order.id) { @if (order.estado !== 'entregado' && order.estado !== 'cancelado') { <div class="barista-queue-row"><strong class="queue-turn">#{{ order.numeroTurno }}</strong><div><strong>{{ order.lineas.map(l => l.cantidad + ' × ' + l.productoNombre).join(', ') }}</strong><small>{{ order.estado }}</small></div><button mat-button (click)="ordersUrl()">Abrir</button></div> }} @empty { <p class="role-home-empty">No hay pedidos activos.</p> }
+  <header class="role-home-header">
+    <div><span class="client-eyebrow">BARISTA · SALA DE OPERACIONES</span><h1>Cola de preparación</h1><p>Hola, {{ session.name() }}. Gestiona los pedidos por orden de turno.</p></div>
+    <div class="barista-header-actions">
+      <button mat-stroked-button (click)="load()" [disabled]="loading()">{{ loading() ? 'Actualizando…' : 'Actualizar' }}</button>
+      <button mat-flat-button class="primary" (click)="ordersUrl()">Ver todos los pedidos →</button>
+    </div>
+  </header>
+  @if (error()) { <p class="api-note" role="alert">{{ error() }}</p> }
+  @if (success()) { <p class="api-note" role="status">{{ success() }}</p> }
+  <section class="role-home-kpis barista-kpis">
+    <article><span>PENDIENTES</span><strong>{{ countByStatus('pendiente') }}</strong><small>Esperando preparación</small></article>
+    <article><span>EN PREPARACIÓN</span><strong>{{ countByStatus('en_preparacion') }}</strong><small>En curso</small></article>
+    <article><span>LISTOS</span><strong>{{ countByStatus('listo') }}</strong><small>Para recoger</small></article>
   </section>
-  <div class="public-account"><button mat-button (click)="menu()">Carta</button><button mat-button (click)="logout()">Salir</button></div>
+  <section class="role-home-panel barista-queue">
+    <header>
+      <div><span class="client-eyebrow">PEDIDOS ACTIVOS</span><h2>Cola de trabajo</h2></div>
+      <button type="button" class="barista-refresh" (click)="load()" [disabled]="loading()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2" /></svg>
+        <span>{{ loading() ? 'Actualizando…' : 'Actualizar cola' }}</span>
+      </button>
+    </header>
+    @if (loading() && !orders().length) {
+      <p class="role-home-empty" aria-live="polite">Cargando pedidos…</p>
+    } @else if (activeOrders.length) {
+      <div class="barista-order-list">
+        @for (order of activeOrders; track order.id) {
+          <mat-card appearance="outlined" class="barista-order-card" [class.status-pendiente]="order.estado === 'pendiente'" [class.status-en_preparacion]="order.estado === 'en_preparacion'" [class.status-listo]="order.estado === 'listo'">
+            <header class="barista-order-card-header">
+              <div class="barista-order-heading">
+                <span class="barista-turn-label">TURNO</span>
+                <strong class="barista-order-turn">#{{ order.numeroTurno }}</strong>
+                <span class="barista-order-date">{{ orderDate(order.fecha) }}</span>
+              </div>
+              <span class="barista-state-chip" [class.status-pendiente]="order.estado === 'pendiente'" [class.status-en_preparacion]="order.estado === 'en_preparacion'" [class.status-listo]="order.estado === 'listo'">{{ label(order.estado) }}</span>
+            </header>
+            <div class="barista-order-card-body">
+              <h3>Detalle del pedido</h3>
+              @if (order.lineas.length) {
+                <ul class="barista-order-lines">
+                  @for (line of order.lineas; track line.productoId + '-' + $index) {
+                    <li>
+                      <div class="barista-line-main">
+                        <span class="barista-line-quantity">{{ line.cantidad }}×</span>
+                        <span class="barista-line-name">{{ line.productoNombre }}</span>
+                        <span class="barista-line-price">{{ line.subtotal.toFixed(2).replace('.', ',') }} €</span>
+                      </div>
+                      @if (line.alergenos?.length) {
+                        <div class="barista-line-allergens">
+                          <span class="barista-allergens-label">Alérgenos:</span>
+                          {{ line.alergenos.join(', ') }}
+                        </div>
+                      }
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="barista-no-lines">El servidor no ha enviado el detalle de este pedido.</p>
+              }
+              <div class="barista-order-total">
+                <span>Subtotal</span>
+                <strong>{{ (order.subtotal ?? 0).toFixed(2).replace('.', ',') }} €</strong>
+              </div>
+              @if (order.descuento !== undefined && order.descuento > 0) {
+                <div class="barista-order-total">
+                  <span>Descuento</span>
+                  <strong>-{{ order.descuento.toFixed(2).replace('.', ',') }} €</strong>
+                </div>
+              }
+              <div class="barista-order-total">
+                <span>Base imponible</span>
+                <strong>{{ (order.baseImponible ?? 0).toFixed(2).replace('.', ',') }} €</strong>
+              </div>
+              <div class="barista-order-total">
+                <span>Cuota IVA (10%)</span>
+                <strong>{{ (order.iva ?? 0).toFixed(2).replace('.', ',') }} €</strong>
+              </div>
+              <div class="barista-order-total"><span>Total</span><strong>{{ orderTotal(order).toFixed(2).replace('.', ',') }} €</strong></div>
+            </div>
+            <footer class="barista-order-card-footer">
+              <div class="barista-action-label">
+                <span>SIGUIENTE ESTADO</span>
+                <p>{{ updatingOrderId() === order.id ? 'Actualizando…' : actionLabel(order.estado) }}</p>
+              </div>
+              <button
+                type="button"
+                class="barista-advance btn btn-success"
+                [class.action-pending]="order.estado === 'pendiente'"
+                [class.action-preparing]="order.estado === 'en_preparacion'"
+                [class.action-ready]="order.estado === 'listo'"
+                (click)="advanceOrder(order)"
+                [disabled]="updatingOrderId() === order.id"
+                [attr.aria-label]="updatingOrderId() === order.id ? 'Actualizando pedido' : actionLabel(order.estado)"
+              >
+                @if (updatingOrderId() === order.id) {
+                  <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                } @else {
+                  {{ actionLabel(order.estado) }}
+                }
+              </button>
+            </footer>
+          </mat-card>
+        }
+      </div>
+    } @else {
+      <p class="role-home-empty">No hay pedidos activos. Los nuevos aparecerán automáticamente en esta cola.</p>
+    }
+  </section>
+  <footer class="public-account"><button mat-button (click)="menu()">Carta</button><button mat-button (click)="logout()">Cerrar sesión</button></footer>
 </main>

@@ -2,29 +2,93 @@
   <header class="workspace-header orders-header"><div><span class="client-eyebrow">{{ session.role() === 'ADMIN' ? 'ADMINISTRACIÓN · COFFEE STATION' : 'BARISTA · SALA DE OPERACIONES' }}</span><h1>Gestión de pedidos</h1><p>Revisa turnos y actualiza cada pedido según su estado.</p></div><div class="orders-header-actions"><button mat-stroked-button (click)="load()" [disabled]="loading()">Actualizar</button><button mat-button (click)="home()">{{ session.role() === 'ADMIN' ? 'Panel de administración' : 'Operaciones' }}</button><button mat-button (click)="menu()">Ir a carta</button></div></header>
   @if (error()) { <p class="api-note" role="alert">{{ error() }}</p>} @if (success()) { <p class="api-note" role="status">{{ success() }}</p>}
   <div class="orders-tabs" aria-label="Filtrar pedidos">
-    <button mat-stroked-button [class.active]="tab() === 'active'" (click)="tab.set('active')">Activos <span>{{ orders().filter(o => ['pendiente', 'en_preparacion', 'listo'].includes(o.estado)).length }}</span></button>
-    <button mat-stroked-button [class.active]="tab() === 'history'" (click)="tab.set('history')">Entregados <span>{{ orders().filter(o => o.estado === 'entregado').length }}</span></button>
-    <button mat-stroked-button [class.active]="tab() === 'cancelled'" (click)="tab.set('cancelled')">Cancelados <span>{{ orders().filter(o => o.estado === 'cancelado').length }}</span></button>
+    <button mat-stroked-button [class.active]="tab() === 'active'" (click)="tab.set('active')">Activos <span>{{ countActive() }}</span></button>
+    <button mat-stroked-button [class.active]="tab() === 'history'" (click)="tab.set('history')">Entregados <span>{{ countByStatus('entregado') }}</span></button>
+    <button mat-stroked-button [class.active]="tab() === 'cancelled'" (click)="tab.set('cancelled')">Cancelados <span>{{ countByStatus('cancelado') }}</span></button>
   </div>
   <div class="orders-board row g-3">
     @for (column of columns; track column) {
-      <section class="order-column col-12 col-md-6 col-xl-4"><h2>{{ label(column) }} <span>{{ orders().filter(o => o.estado === column).length }}</span></h2>
+      <section class="order-column col-12 col-md-6 col-xl-4"><h2>{{ label(column) }} <span>{{ countByStatus(column) }}</span></h2>
         @if (loading() && !orders().length) { <p class="orders-empty">Cargando pedidos…</p> }
-        @else if (!orders().some(o => o.estado === column)) { <p class="orders-empty">No hay pedidos {{ label(column).toLowerCase() }}.</p> }
-        @for (order of orders(); track order.id) { @if (order.estado === column) {
+        @else if (countByStatus(column) === 0) { <p class="orders-empty">No hay pedidos {{ label(column).toLowerCase() }}.</p> }
+        @for (order of ordersByStatus(column); track order.id) {
           <mat-card appearance="outlined" class="order-card"><header><strong>Turno #{{ order.numeroTurno }}</strong><span>{{ order.fecha }}</span></header>
             @for (line of order.lineas; track $index) { <p>{{ line.cantidad }} × {{ line.productoNombre }}</p>}
             <div class="order-total"><span>{{ order.total === undefined ? 'Importe líneas' : 'Total cobrado' }}</span><b>{{ orderTotal(order).toFixed(2).replace('.', ',') }} €</b></div>
             @if (order.descuento !== undefined && order.descuento > 0) { <div class="order-discount"><span>Descuento aplicado</span><b>-{{ order.descuento.toFixed(2).replace('.', ',') }} €</b></div> }
-            <div class="order-actions"><button mat-button (click)="loadDetail(order)">Ver detalle</button>
+            @if (order.clienteId) { <p class="order-client">Cliente ID: {{ order.clienteId }}</p> }
+            <div class="order-actions">
+              <button
+                type="button"
+                class="orders-detail-toggle"
+                [attr.aria-expanded]="detailOrderId() === order.id"
+                [attr.aria-controls]="'order-detail-' + order.id"
+                (click)="toggleDetail(order)"
+              >
+                <span>Detalles del pedido</span>
+                <span class="orders-detail-toggle-mark" aria-hidden="true">{{ detailOrderId() === order.id ? '−' : '+' }}</span>
+              </button>
               @if (order.estado === 'pendiente') { <button mat-stroked-button (click)="changeState(order, 'cancelado')">Cancelar</button><button mat-flat-button class="primary" (click)="changeState(order, 'en_preparacion')">Preparar</button>}
               @else if (order.estado === 'en_preparacion') { <button mat-flat-button class="primary" (click)="changeState(order, 'listo')">Marcar listo</button>}
               @else if (order.estado === 'listo') { <button mat-flat-button class="primary" (click)="changeState(order, 'entregado')">Entregar</button>}
             </div>
+            @if (detailOrderId() === order.id) {
+              <section class="orders-inline-detail" [id]="'order-detail-' + order.id" aria-live="polite">
+                <h3>Detalle del pedido · Turno #{{ order.numeroTurno }}</h3>
+                @if (detailLoading()) {
+                  <p class="orders-inline-detail-message">Cargando líneas del pedido…</p>
+                } @else if (detailError()) {
+                  <p class="orders-inline-detail-error" role="alert">{{ detailError() }}</p>
+                } @else if (detail(); as fullOrder) {
+                  @if (fullOrder.lineas?.length) {
+                    <ul>
+                      @for (line of fullOrder.lineas; track $index) {
+                        <li>
+                          <div class="orders-detail-line-main">
+                            <span>{{ line.cantidad }}×</span>
+                            <span>{{ line.productoNombre }}</span>
+                            <strong>{{ line.subtotal.toFixed(2).replace('.', ',') }} €</strong>
+                          </div>
+                          @if (line.alergenos?.length) {
+                            <div class="orders-detail-line-allergens">
+                              <span class="orders-allergens-label">Alérgenos:</span>
+                              {{ line.alergenos.join(', ') }}
+                            </div>
+                          }
+                        </li>
+                      }
+                    </ul>
+                    <div class="orders-inline-detail-total">
+                      <span>Subtotal</span>
+                      <strong>{{ (fullOrder.subtotal ?? 0).toFixed(2).replace('.', ',') }} €</strong>
+                    </div>
+                    @if (fullOrder.descuento !== undefined && fullOrder.descuento > 0) {
+                      <div class="orders-inline-detail-total">
+                        <span>Descuento</span>
+                        <strong>-{{ fullOrder.descuento.toFixed(2).replace('.', ',') }} €</strong>
+                      </div>
+                    }
+                    <div class="orders-inline-detail-total">
+                      <span>Base imponible (10% IVA)</span>
+                      <strong>{{ (fullOrder.baseImponible ?? 0).toFixed(2).replace('.', ',') }} €</strong>
+                    </div>
+                    <div class="orders-inline-detail-total">
+                      <span>Cuota IVA</span>
+                      <strong>{{ (fullOrder.iva ?? 0).toFixed(2).replace('.', ',') }} €</strong>
+                    </div>
+                    <div class="orders-inline-detail-total">
+                      <span>Total cobrado</span>
+                      <strong>{{ orderTotal(fullOrder).toFixed(2).replace('.', ',') }} €</strong>
+                    </div>
+                  } @else {
+                    <p class="orders-inline-detail-message">El servidor no ha devuelto productos para este pedido.</p>
+                  }
+                }
+              </section>
+            }
           </mat-card>
-        }}
+        }
       </section>
     }
   </div>
 </section>
-@if (detail(); as order) { <div class="modal-backdrop" (click)="detail.set(null)"><mat-card appearance="outlined" class="modal" (click)="$event.stopPropagation()"><header><h2>Pedido #{{ order.numeroTurno }}</h2><button (click)="detail.set(null)">Cerrar</button></header><div class="modal-body">@for (line of order.lineas; track $index) { <p>{{ line.cantidad }} × {{ line.productoNombre }} — {{ line.subtotal.toFixed(2).replace('.', ',') }} €</p>}</div></mat-card></div>}

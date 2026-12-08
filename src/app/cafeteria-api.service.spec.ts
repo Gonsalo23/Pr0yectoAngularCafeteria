@@ -241,10 +241,32 @@ describe('CafeteriaApiService', () => {
 
     const ranking = api.productRanking('2026-12-01', '2026-12-03');
     const rankingRequest = http.expectOne(
-      '/informes/productos-ranking?desde=2026-12-01&hasta=2026-12-03&limite=5',
+      '/api/v1/informes/productos-top?desde=2026-12-01&hasta=2026-12-03&limite=5',
     );
     rankingRequest.flush([{ nombre: 'Espresso', totalVendido: 4 }]);
     expect((await ranking)[0].totalVendido).toBe(4);
+
+    const limitedRanking = api.productRanking('2026-12-01', '2026-12-03', 3);
+    const limitedRankingRequest = http.expectOne(
+      '/api/v1/informes/productos-top?desde=2026-12-01&hasta=2026-12-03&limite=3',
+    );
+    limitedRankingRequest.flush([]);
+    expect(await limitedRanking).toEqual([]);
+  });
+
+  it('tries the legacy product ranking routes only when the documented route is missing', async () => {
+    const ranking = api.productRanking('2026-12-01', '2026-12-03');
+    http.expectOne('/api/v1/informes/productos-top?desde=2026-12-01&hasta=2026-12-03&limite=5')
+      .flush(null, { status: 404, statusText: 'Not Found' });
+    await Promise.resolve();
+
+    http.expectOne('/informes/productos-top?desde=2026-12-01&hasta=2026-12-03&limite=5')
+      .flush(null, { status: 404, statusText: 'Not Found' });
+    await Promise.resolve();
+
+    http.expectOne('/informes/productos-ranking?desde=2026-12-01&hasta=2026-12-03&limite=5')
+      .flush([{ nombre: 'Espresso', totalVendido: 4 }]);
+    expect(await ranking).toEqual([{ nombre: 'Espresso', totalVendido: 4 }]);
   });
 
   it('updates, toggles, and deactivates products through their backend endpoints', async () => {

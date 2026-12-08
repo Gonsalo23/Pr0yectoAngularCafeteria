@@ -24,6 +24,9 @@ export class OrdersComponent implements OnInit {
   readonly error = signal('');
   readonly success = signal('');
   readonly detail = signal<ApiOrder | null>(null);
+  readonly detailOrderId = signal<number | null>(null);
+  readonly detailLoading = signal(false);
+  readonly detailError = signal('');
   readonly loading = signal(false);
 
   ngOnInit() {
@@ -51,9 +54,65 @@ export class OrdersComponent implements OnInit {
     catch (error) { this.error.set(error instanceof Error ? error.message : 'No se pudo actualizar el pedido.'); }
   }
 
-  async loadDetail(order: ApiOrder) { try { this.detail.set(await this.api.getOrder(order.id)); } catch (error) { this.error.set(error instanceof Error ? error.message : 'No se pudo cargar el detalle.'); } }
+  toggleDetail(order: ApiOrder) {
+    if (this.detailOrderId() === order.id) {
+      this.closeDetail();
+      return;
+    }
+
+    this.detailOrderId.set(order.id);
+    this.detail.set(null);
+    this.detailLoading.set(true);
+    this.detailError.set('');
+    void this.loadDetail(order);
+  }
+
+  private async loadDetail(order: ApiOrder) {
+    try {
+      const details = await this.api.getOrder(order.id);
+      if (this.detailOrderId() !== order.id) return;
+      const hydratedLineas = await Promise.all((details.lineas ?? order.lineas ?? []).map(async (line) => {
+        if (line.alergenos?.length) return line;
+        try {
+          const product = await this.api.getProduct(line.productoId);
+          return { ...line, alergenos: product.alergenos };
+        } catch {
+          return line;
+        }
+      }));
+      this.detail.set({
+        ...order,
+        ...details,
+        lineas: hydratedLineas,
+      });
+    } catch (error) {
+      if (this.detailOrderId() === order.id) {
+        this.detailError.set(error instanceof Error ? error.message : 'No se pudo cargar el detalle.');
+      }
+    } finally {
+      if (this.detailOrderId() === order.id) this.detailLoading.set(false);
+    }
+  }
+  closeDetail() {
+    this.detail.set(null);
+    this.detailOrderId.set(null);
+    this.detailError.set('');
+    this.detailLoading.set(false);
+  }
   orderTotal(order: ApiOrder) { return order.total ?? order.lineas.reduce((sum, line) => sum + line.subtotal, 0); }
   menu() { void this.router.navigateByUrl('/carta'); }
   home() { void this.router.navigateByUrl(this.session.role() === 'ADMIN' ? '/administracion' : '/barista'); }
   label(state: string) { return ({ pendiente: 'PENDIENTE', en_preparacion: 'EN PREPARACIÓN', listo: 'LISTO PARA RECOGER', entregado: 'ENTREGADO', cancelado: 'CANCELADO' } as Record<string, string>)[state] ?? state.toUpperCase(); }
+
+  ordersByStatus(status: string) {
+    return this.orders().filter(o => o.estado === status);
+  }
+
+  countByStatus(status: string) {
+    return this.ordersByStatus(status).length;
+  }
+
+  countActive() {
+    return this.orders().filter(o => ['pendiente', 'en_preparacion', 'listo'].includes(o.estado)).length;
+  }
 }

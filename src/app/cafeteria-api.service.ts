@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, firstValueFrom } from 'rxjs';
 import {
@@ -180,15 +180,25 @@ export class CafeteriaApiService {
     );
   }
 
-  productRanking(desde: string, hasta: string): Promise<ApiProductRanking[]> {
+  productRanking(desde: string, hasta: string, limite = 5): Promise<ApiProductRanking[]> {
     const params = new HttpParams()
       .set('desde', desde)
       .set('hasta', hasta)
-      .set('limite', 5);
-    return firstValueFrom(
-      this.http.get<ApiProductRanking[]>('/informes/productos-ranking', {
-        params,
-      }),
-    );
+      .set('limite', limite);
+    const request = (path: string) =>
+      firstValueFrom(this.http.get<ApiProductRanking[]>(path, { params }));
+
+    return request('/api/v1/informes/productos-top')
+      .catch((versionedError: unknown) => {
+        if (!(versionedError instanceof HttpErrorResponse) || ![404, 405].includes(versionedError.status)) {
+          throw versionedError;
+        }
+        return request('/informes/productos-top').catch((currentError: unknown) => {
+          if (!(currentError instanceof HttpErrorResponse) || ![404, 405].includes(currentError.status)) {
+            throw currentError;
+          }
+          return request('/informes/productos-ranking');
+        });
+      });
   }
 }

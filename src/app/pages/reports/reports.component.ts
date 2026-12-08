@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -13,6 +14,19 @@ function localDateValue(date = new Date()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
+function apiErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof HttpErrorResponse) {
+    const body = error.error;
+    const detail = typeof body === 'string'
+      ? body
+      : body && typeof body === 'object'
+        ? body.detail ?? body.message ?? body.error
+        : '';
+    return `HTTP ${error.status}${detail ? `: ${detail}` : ''}`;
+  }
+  return error instanceof Error ? error.message : fallback;
+}
+
 @Component({
   selector: 'app-reports',
   imports: [FormsModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule],
@@ -26,6 +40,8 @@ export class ReportsComponent implements OnInit {
   readonly ranking = signal<ApiProductRanking[]>([]);
   readonly showCoupon = signal(false);
   readonly error = signal('');
+  readonly salesError = signal('');
+  readonly rankingError = signal('');
   readonly success = signal('');
   readonly loading = signal(false);
   readonly reportDate = signal(localDateValue());
@@ -37,6 +53,8 @@ export class ReportsComponent implements OnInit {
 
   async load() {
     this.error.set('');
+    this.salesError.set('');
+    this.rankingError.set('');
     this.success.set('');
     if (!this.reportDate() || !this.rankingStart() || !this.rankingEnd()) {
       this.error.set('Selecciona la fecha de ventas y el periodo del ranking.');
@@ -47,14 +65,21 @@ export class ReportsComponent implements OnInit {
       return;
     }
     this.loading.set(true);
-    try {
-      const [sales, ranking] = await Promise.all([
-        this.api.dailySales(this.reportDate()),
-        this.api.productRanking(this.rankingStart(), this.rankingEnd()),
-      ]);
-      this.sales.set(sales); this.ranking.set(ranking);
-    } catch (error) { this.error.set(error instanceof Error ? error.message : 'No se pudieron cargar los informes.'); }
-    finally { this.loading.set(false); }
+    const [salesResult, rankingResult] = await Promise.allSettled([
+      this.api.dailySales(this.reportDate()),
+      this.api.productRanking(this.rankingStart(), this.rankingEnd()),
+    ]);
+    if (salesResult.status === 'fulfilled') {
+      this.sales.set(salesResult.value);
+    } else {
+      this.salesError.set(apiErrorMessage(salesResult.reason, 'No se pudieron cargar las ventas del día.'));
+    }
+    if (rankingResult.status === 'fulfilled') {
+      this.ranking.set(rankingResult.value);
+    } else {
+      this.rankingError.set(apiErrorMessage(rankingResult.reason, 'No se pudo cargar el ranking de productos.'));
+    }
+    this.loading.set(false);
   }
 
   async createCoupon() {

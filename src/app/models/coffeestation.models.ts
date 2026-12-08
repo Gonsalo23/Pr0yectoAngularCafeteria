@@ -35,6 +35,7 @@ export interface ApiOrderLine {
   cantidad: number;
   precioUnitario: number;
   subtotal: number;
+  alergenos?: string[];
 }
 
 export interface ApiOrder {
