@@ -14,7 +14,7 @@
       <p>Café preparado con cariño, ingredientes escogidos y pequeños momentos que hacen grande el día.</p>
       <div class="public-hero-actions"><button mat-flat-button class="primary" (click)="menu()">Descubrir la carta →</button><button mat-button (click)="login()">Ya tengo cuenta</button></div>
     </div>
-    <div class="public-hero-art"><div class="public-cup-scene"><span>☕</span></div><span class="public-art-tag">RECIÉN PREPARADO · CON CALMA</span></div>
+    <div class="public-hero-art"><div class="public-cup-scene" aria-hidden="true"></div><span class="public-art-tag">RECIÉN PREPARADO <i aria-hidden="true">·</i> CON CALMA</span></div>
   </section>
   <section class="public-favorites" id="public-favorites">
     <header class="public-section-heading"><div><span class="client-eyebrow">UN BUEN MOMENTO EMPIEZA AQUÍ</span><h2>Pequeños favoritos.<br>Grandes momentos.</h2></div><button mat-button class="client-see-menu" (click)="menu()">Ver toda la carta →</button></header>
@@ -24,7 +24,7 @@
     } @else if (products().length) {
       <div class="public-favorite-grid">
         @for (product of products(); track product.id) {
-            <article class="public-favorite-card"><div class="public-favorite-art"><span>☕</span></div><span>{{ product.category }}</span><h3>{{ product.name }}</h3><p>{{ product.description }}</p><footer><strong>{{ product.price.toFixed(2).replace('.', ',') }} €</strong><button mat-button (click)="menu()">Ver en la carta →</button></footer></article>
+            <article class="public-favorite-card"><div class="public-favorite-art"><img [src]="imageForCategory(product.category)" [alt]="product.name" (error)="useFallbackImage($event)" loading="lazy" /></div><span>{{ product.category }}</span><h3>{{ product.name }}</h3><p>{{ product.description }}</p><footer><strong>{{ product.price.toFixed(2).replace('.', ',') }} €</strong><button mat-button (click)="menu()">Ver en la carta →</button></footer></article>
         }
       </div>
     } @else { <p class="client-empty-menu">Ahora mismo no hay productos destacados. Puedes consultar la carta completa en cualquier momento.</p> }

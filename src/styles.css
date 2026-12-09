@@ -197,9 +197,9 @@ app-root .public-hero-actions .primary { min-height: 39px; padding: 0 15px; font
 app-root .public-hero-actions .primary span { margin-left: 9px; }
 app-root .public-hero-actions > button:not(.primary) { color: #52665a; font-size: 11px; }
 app-root .public-hero-art { position: relative; min-height: 230px; display: grid; place-items: center; }
-app-root .public-cup-scene { width: min(100%, 390px); aspect-ratio: 1.6; display: grid; place-items: center; border-radius: 48% 48% 14px 14px; background: radial-gradient(ellipse at 58% 70%, #d2bda0 0 18%, transparent 19%), linear-gradient(135deg, #d6c6ad, #eee6d8 50%, #c8b398); box-shadow: inset 0 -25px 45px #66534415; }
-app-root .public-cup-scene span { display: grid; width: 120px; height: 120px; place-items: center; border-radius: 50%; background: #fffdf8; font-size: 70px; box-shadow: 0 14px 34px #5a493522; }
-app-root .public-art-tag { position: absolute; right: 0; bottom: 3px; color: #71806d; font-size: 8px; font-weight: 700; letter-spacing: .14em; }
+app-root .public-cup-scene { position: relative; width: min(100%, 430px); aspect-ratio: 1.6; overflow: hidden; border: 1px solid #fffdf866; border-radius: 24px; background: linear-gradient(135deg, #29463f45, #29463f05 62%), url('https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1200&q=85') center 52% / cover, linear-gradient(135deg, #d5dfd0, #e9dfcc); box-shadow: 0 22px 48px #293e3326, inset 0 0 0 1px #fffdf82e; }
+app-root .public-cup-scene::after { position: absolute; inset: 0; background: linear-gradient(180deg, #182a2500 45%, #182a2552 100%); content: ''; }
+app-root .public-art-tag { position: absolute; right: 18px; bottom: 16px; z-index: 1; display: inline-flex; align-items: center; gap: 7px; padding: 9px 13px; border: 1px solid #fffdf866; border-radius: 999px; background: #1d342ecc; box-shadow: 0 5px 16px #182a2530; color: #fffdf8; font-size: 8px; font-weight: 700; letter-spacing: .12em; backdrop-filter: blur(8px); }
 app-root .public-favorites { padding: 36px 0 32px; }
 app-root .public-section-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 18px; }
 app-root .public-section-heading h2 { margin: 6px 0 0; color: #29463f; font-family: "DM Serif Display", Georgia, serif; font-size: 29px; font-weight: 400; line-height: 1.06; }
@@ -325,9 +325,8 @@ app-root .role-home-footnote { margin: 12px 0 0; color: #8b938b; font-size: 9px;
   app-root .public-hero h1 { font-size: clamp(38px, 10vw, 48px); }
   app-root .public-hero-copy > p { font-size: 11px; }
   app-root .public-hero-art { min-height: 160px; }
-  app-root .public-cup-scene { width: min(80%, 300px); }
-  app-root .public-cup-scene span { width: 88px; height: 88px; font-size: 54px; }
-  app-root .public-art-tag { right: 8%; }
+  app-root .public-cup-scene { width: min(100%, 390px); border-radius: 18px; }
+  app-root .public-art-tag { right: max(5%, calc((100% - 390px) / 2 + 14px)); bottom: 12px; padding: 8px 11px; font-size: 7px; }
   app-root .public-favorites { padding: 26px 0; }
   app-root .public-section-heading { align-items: start; flex-direction: column; gap: 4px; }
   app-root .public-section-heading h2 { font-size: 26px; }
@@ -379,6 +378,43 @@ app-root .role-home-footnote { margin: 12px 0 0; color: #8b938b; font-size: 9px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  app-root button.mat-mdc-button-base,
-  app-root .mat-mdc-text-field-wrapper { scroll-behavior: auto; transition-duration: .01ms; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+/* Lightweight motion used across the site to guide attention without delaying interaction. */
+@keyframes site-arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+app-root .public-home,
+app-root .auth-page,
+app-root .client-home,
+app-root .client-orders-page,
+app-root .admin-home,
+app-root .barista-home,
+app-root .orders-workspace,
+app-root .reports-workspace { animation: site-arrive .42s ease-out both; }
+app-root .public-hero-copy { animation: site-arrive .55s .04s ease-out both; }
+app-root .public-hero-art { animation: site-arrive .6s .1s ease-out both; }
+app-root .public-favorite-card,
+app-root .role-home-kpis article,
+app-root .role-home-panel,
+app-root .barista-order-card,
+app-root .order-card,
+app-root .kpi-grid mat-card,
+app-root .report-grid mat-card,
+app-root .client-product-card,
+app-root .auth-card { transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+app-root .public-favorite-card:hover,
+app-root .role-home-kpis article:hover,
+app-root .role-home-panel:hover,
+app-root .barista-order-card:hover,
+app-root .order-card:hover,
+app-root .kpi-grid mat-card:hover,
+app-root .report-grid mat-card:hover,
+app-root .client-product-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px #26392d17; }
+app-root button.mat-mdc-button-base,
+app-root button:not(.mat-mdc-button-base),
+app-root a { transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+app-root button.mat-mdc-button-base:hover:not(:disabled),
+app-root button:not(.mat-mdc-button-base):hover:not(:disabled) { transform: translateY(-1px); }
+app-root button:active:not(:disabled) { transform: translateY(0) scale(.98); }
+app-root input,
+app-root .mat-mdc-text-field-wrapper { transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease; }

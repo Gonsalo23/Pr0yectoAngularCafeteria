@@ -1,4 +1,4 @@
-:host {
+app-root {
   --ink: #29463f;
   --ink-2: #3c5a4f;
   --line: #e4dfd2;
@@ -32,10 +32,9 @@ button { cursor: pointer; }
     #f5f2e9;
 }
 .auth-card { width: min(470px, 100%); min-height: 560px; background: #fffdf8; border: 1px solid #ded9cc; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 70px #20333018, 0 3px 10px #20333008; padding: 0; }
-.auth-header { height: 82px; background: var(--ink); display: flex; align-items: center; justify-content: space-between; padding: 18px 28px; color: white; }
-.auth-header .brand { transform: scale(1.05); transform-origin: left center; }
-.auth-header p { color: #e0e6df; }
-.auth-header p { margin: 0; font-size: 11px; line-height: 1.4; text-align: right; }
+.auth-header { min-height: 88px; height: auto; background: var(--ink, #29463f); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 28px; color: #fffdf8; }
+.auth-header .brand { color: #fffdf8; transform: scale(1.05); transform-origin: left center; }
+.auth-header p { margin: 0; color: #fffdf8; font-size: 12px; font-weight: 500; line-height: 1.45; text-align: right; }
 .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 12px 22px 8px; }
 .auth-tabs button { height: 38px; border: 1px solid var(--line); border-radius: 7px; background: white; color: #667; }
 .auth-tabs button.active { border-color: var(--ink); color: var(--ink); font-weight: 700; }
@@ -237,7 +236,7 @@ app-root .app-shell.no-sidebar > .workspace { border-left: 1px solid var(--line)
   padding: clamp(24px, 5vw, 58px);
   overflow: hidden;
   border-radius: 20px;
-  background: linear-gradient(112deg, #f0eee3 0%, #f5f2e9 54%, #e7e8dc 100%);
+  background: #e9eee3;
 }
 .client-hero-copy { max-width: 600px; }
 .client-eyebrow { color: #76836f; font-size: 10px; font-weight: 700; letter-spacing: .16em; }
@@ -304,7 +303,7 @@ app-root .app-shell.no-sidebar > .workspace { border-left: 1px solid var(--line)
   .auth-page { padding: 16px; }
   .auth-card { min-height: 0; }
   .auth-header { height: auto; min-height: 82px; padding: 16px 18px; gap: 10px; }
-  .auth-header p { max-width: 52%; font-size: 9px; }
+  .auth-header p { max-width: 56%; font-size: 10.5px; }
   .auth-content { padding-right: 18px; padding-left: 18px; }
   .app-shell { display: block; padding: 8px; }
   .workspace, .pos-workspace { min-height: calc(100vh - 16px); padding: 14px; border: 1px solid var(--line); border-radius: 12px; }

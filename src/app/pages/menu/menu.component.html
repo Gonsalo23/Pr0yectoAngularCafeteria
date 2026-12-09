@@ -35,6 +35,7 @@
     <div class="product-grid row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
       @for (product of products(); track product.id) {
         <mat-card appearance="outlined" class="product-card col">
+          <img class="product-image" [src]="imageForCategory(product.category)" [alt]="product.name" (error)="useFallbackImage($event)" loading="lazy" />
           <div class="product-title"><strong>{{ product.name }}</strong><span>{{ product.available ? product.category : 'Agotado' }}</span></div>
           <p>{{ product.description }}</p><p class="allergens">Alérgenos: {{ product.allergens.join(', ') || 'Ninguno' }}</p>
           <button mat-button class="product-detail" (click)="detail(product)">Ver detalle <span aria-hidden="true">→</span></button>
@@ -96,7 +97,7 @@
   <div class="modal-backdrop" (click)="selectedProduct.set(null)">
     <mat-card appearance="outlined" class="modal detail-modal" (click)="$event.stopPropagation()">
       <header><div><h2>{{ product.name }}</h2><p>{{ product.category }} · {{ product.available ? 'Disponible' : 'No disponible' }}</p></div><button (click)="selectedProduct.set(null)">Cerrar</button></header>
-      <div class="modal-body"><p>{{ product.description || 'Sin descripción disponible.' }}</p><p><strong>Precio:</strong> {{ product.price.toFixed(2).replace('.', ',') }} €</p><p><strong>Alérgenos:</strong> {{ product.allergens.join(', ') || 'Ninguno' }}</p></div>
+      <div class="modal-body"><img class="detail-image" [src]="imageForCategory(product.category)" [alt]="product.name" (error)="useFallbackImage($event)" /><p class="detail-description">{{ product.description || 'Sin descripción disponible.' }}</p><div class="detail-facts"><p><small>PRECIO</small><strong>{{ product.price.toFixed(2).replace('.', ',') }} €</strong></p><p><small>ALÉRGENOS</small><strong>{{ product.allergens.join(', ') || 'Ninguno' }}</strong></p></div></div>
     </mat-card>
   </div>
 }

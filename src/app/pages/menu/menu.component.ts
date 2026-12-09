@@ -13,6 +13,7 @@ import { Subject, debounceTime, switchMap, catchError, of } from 'rxjs';
 import { CafeteriaApiService } from '../../cafeteria-api.service';
 import { AuthSessionService } from '../../auth-session.service';
 import { ApiAllergen, ApiCategory, ApiCouponValidation, ProductoCarta, crearProductoCarta } from '../../models/coffeestation.models';
+import { productImageForCategory, useProductImageFallback } from '../../shared/product-image.util';
 
 interface CartLine { product: ProductoCarta; quantity: number; }
 
@@ -121,6 +122,14 @@ export class MenuComponent implements OnInit {
   get orderTotal() { return Math.max(0, this.subtotal - this.discount); }
   get categoryNames() { return ['Todos', ...this.categories().map((item) => item.nombre)]; }
   get hasNext() { return (this.page() + 1) * this.pageSize < this.productTotal(); }
+
+  imageForCategory(category: string): string {
+    return productImageForCategory(category);
+  }
+
+  useFallbackImage(event: Event) {
+    useProductImageFallback(event);
+  }
 
   async load() {
     this.loading.set(true);

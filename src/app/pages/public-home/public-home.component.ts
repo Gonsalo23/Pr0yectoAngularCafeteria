@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CafeteriaApiService } from '../../cafeteria-api.service';
 import { ProductoCarta, crearProductoCarta } from '../../models/coffeestation.models';
+import { productImageForCategory, useProductImageFallback } from '../../shared/product-image.util';
 
 @Component({
   selector: 'app-public-home',
@@ -29,4 +30,6 @@ export class PublicHomeComponent implements OnInit {
 
   login() { void this.router.navigateByUrl('/login'); }
   menu() { void this.router.navigateByUrl('/carta'); }
+  imageForCategory(category: string) { return productImageForCategory(category); }
+  useFallbackImage(event: Event) { useProductImageFallback(event); }
 }

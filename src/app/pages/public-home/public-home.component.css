@@ -1,6 +1,9 @@
 :host { display: block; }
 .public-home { max-width: 1440px; margin: auto; }
 .public-favorites { scroll-margin-top: 1rem; }
+.public-favorite-art { overflow: hidden; }
+.public-favorite-art img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+.public-favorite-card:hover .public-favorite-art img { transform: scale(1.05); }
 .loading-state { display: flex; align-items: center; gap: .75rem; min-height: 5rem; }
 @media (max-width: 640px) {
   .public-favorites { padding-top: 1.5rem; }

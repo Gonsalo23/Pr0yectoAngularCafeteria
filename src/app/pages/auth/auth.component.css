@@ -1,6 +1,9 @@
 :host { display: block; }
 .auth-page { min-height: 100vh; }
 .auth-card { margin: 0 auto; }
+.auth-header { background: var(--ink, #29463f); color: #fffdf8; }
+.auth-header .brand { color: #fffdf8; }
+.auth-header p { color: #fffdf8; font-size: 12px; font-weight: 500; line-height: 1.45; }
 .auth-content { display: flex; flex-direction: column; }
 .api-note[role='alert'] { color: #a33b32; }
 .api-note[role='status'] { color: #365d4d; }
