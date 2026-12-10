@@ -62,6 +62,7 @@
   line-height: 1.45;
 }
 .inline-feedback.error { border-color: #e7c7c1; background: #fff5f2; color: #9a5147; }
+.inline-feedback.warning { border-color: #e5d7b8; background: #fbf6e9; color: #79643d; }
 .inline-feedback.success { border-color: #cbd9c5; background: #f2f7ef; color: #456548; }
 .cart-panel {
   position: sticky;
