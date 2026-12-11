@@ -23,10 +23,6 @@
     "target": "http://localhost:8081",
     "secure": false
   },
-  "/api/v1/alergenos": {
-    "target": "http://localhost:8081",
-    "secure": false
-  },
   "/api/v1/informes": {
     "target": "http://localhost:8081",
     "secure": false

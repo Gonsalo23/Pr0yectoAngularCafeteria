@@ -76,7 +76,7 @@ describe('CafeteriaApiService', () => {
 
   it('loads allergens for product editing', async () => {
     const allergens = api.listAllergens();
-    const request = http.expectOne('/api/v1/alergenos');
+    const request = http.expectOne('/alergenos');
     expect(request.request.method).toBe('GET');
     request.flush([{ id: 1, nombre: 'Gluten' }, { id: 2, nombre: 'Leche' }]);
 

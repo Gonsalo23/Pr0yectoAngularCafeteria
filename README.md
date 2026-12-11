@@ -48,3 +48,7 @@ npm test        # Ejecuta las pruebas
 ## Tecnologías
 
 Angular 22, TypeScript, Angular Material, Bootstrap y RxJS.
+
+## Imágenes de la carta
+
+Los productos usan ilustraciones SVG locales según su categoría, ubicadas en `public/images/categories/`. No dependen de fotos externas.

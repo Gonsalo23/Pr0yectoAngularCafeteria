@@ -86,7 +86,7 @@ export class CafeteriaApiService {
   }
 
   listAllergens(): Promise<ApiAllergen[]> {
-    return firstValueFrom(this.http.get<ApiAllergen[]>('/api/v1/alergenos'));
+    return firstValueFrom(this.http.get<ApiAllergen[]>('/alergenos'));
   }
 
   listOrders$(): Observable<ApiPage<ApiOrder>> {

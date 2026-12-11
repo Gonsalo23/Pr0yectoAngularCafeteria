@@ -274,12 +274,8 @@ export class MenuComponent implements OnInit {
 
   async saveProduct() {
     if (this.categoriesLoading() || this.allergensLoading()) return;
-    if (this.categoryError()) {
-      this.error.set('No se puede guardar hasta que se carguen las categorías.');
-      return;
-    }
-    if (this.allergenError() && this.editingId() !== null) {
-      this.error.set('No se puede editar el producto sin cargar sus alérgenos, porque podrían perderse los que ya tiene.');
+    if (this.categoryError() || this.allergenError()) {
+      this.error.set('No se puede guardar hasta que se carguen las categorías y los alérgenos.');
       return;
     }
     const draft = this.draft();

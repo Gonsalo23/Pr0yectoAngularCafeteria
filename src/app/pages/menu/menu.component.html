@@ -84,13 +84,7 @@
         @if (!categoriesLoading() && !categories().length) { <mat-option disabled>No hay categorías disponibles</mat-option> }
       </mat-select></mat-form-field>
       @if (categoryError()) { <p class="inline-feedback error" role="alert">No se pudieron cargar las categorías: {{ categoryError() }}</p> }
-      @if (allergenError()) {
-        @if (editingId() === null) {
-          <p class="inline-feedback warning" role="status">La API no permite cargar los alérgenos para este usuario. Puedes crear el producto sin alérgenos; para seleccionarlos, el backend debe autorizar el rol ADMIN.</p>
-        } @else {
-          <p class="inline-feedback error" role="alert">No se pudieron cargar los alérgenos: {{ allergenError() }} No guardes cambios hasta que el backend permita consultarlos, para evitar perder los alérgenos existentes.</p>
-        }
-      }
+      @if (allergenError()) { <p class="inline-feedback error" role="alert">No se pudieron cargar los alérgenos: {{ allergenError() }}</p> }
       <mat-form-field appearance="outline" class="w-100"><mat-label>Alérgenos</mat-label><mat-select multiple panelClass="product-form-select-panel" [ngModel]="draft().allergenIds" (ngModelChange)="draft.update(d => ({...d, allergenIds: $event}))">
         @for (allergen of allergens(); track allergen.id) { <mat-option [value]="allergen.id">{{ allergen.nombre }}</mat-option> }
         @if (!allergens().length) { <mat-option disabled>{{ allergensLoading() ? 'Cargando alérgenos…' : 'No hay alérgenos disponibles' }}</mat-option> }
